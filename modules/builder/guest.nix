@@ -40,7 +40,10 @@ in
     gatusPubkey = lib.mkOption { type = lib.types.str; };
   };
 
-  imports = [ ../disk-push ];
+  imports = [
+    ../disk-push
+    ../nix
+  ];
 
   config = {
     system.stateVersion = lib.trivial.release;
