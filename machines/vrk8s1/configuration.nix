@@ -39,9 +39,15 @@
 
   bigscreen.enable = true;
 
+  # Kodi runs only when started from the home screen, so it is rarely up at 04:10.
   kodi = {
     user = "tv";
     desktopEntry = true;
+    nightlyScan = false;
+    settings = {
+      "videolibrary.updateonstartup" = "true";
+      "musiclibrary.updateonstartup" = "true";
+    };
   };
 
   # The living room's switch is unmanaged, so vrk8s1 tags VLAN 20 itself and the
