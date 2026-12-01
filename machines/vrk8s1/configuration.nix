@@ -44,6 +44,8 @@
     user = "tv";
     desktopEntry = true;
     nightlyScan = false;
+    webserverPort = 8089;
+    jsonRpcPort = 9099;
     settings = {
       "videolibrary.updateonstartup" = "true";
       "musiclibrary.updateonstartup" = "true";
