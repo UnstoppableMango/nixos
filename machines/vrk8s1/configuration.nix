@@ -5,6 +5,7 @@
     ../../modules/ceph
     ../../modules/gpu-worker
     ../../modules/kodi
+    ../../modules/steam
     ./disk-config.nix
   ];
 
