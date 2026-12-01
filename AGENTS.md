@@ -92,8 +92,11 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `kodi/` - The Kodi setup shared by every machine that runs it, for the existing account in `kodi.user`.
     It owns the Kodi package with its add-ons (`kodi.package`), the copyparty sources, the web server and its firewall ports, and the 04:10 library rescan; it does not start Kodi.
     `kodi.applySettings` writes `kodi.settings` into `guisettings.xml`, along with the web server login (user `kodi` and the `kodi-webserver` var's password), and must run before each start, since Kodi rewrites that file on exit.
-    `kodi.desktopEntry` installs Kodi with a desktop entry and a `kodi` command that both run `kodi.applySettings` first; vrk8s1's `tv` account starts Kodi that way from the Bigscreen home screen, which lists every installed desktop entry.
-    The 04:10 JSON-RPC call rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
+    `kodi.webserverPort` and `kodi.jsonRpcPort` (8080 and 9090 by default, 8089 and 9099 on vrk8s1) set the web server port and the JSON-RPC TCP port that remote-control apps use; Kodi reads the second only from `advancedsettings.xml`, which the module links from the store, so changes made there by hand do not persist.
+    `kodi.desktopEntry` installs Kodi with a desktop entry and `kodi` and `kodi-standalone` commands, which all run `kodi.applySettings` first when started by `kodi.user` and start plain Kodi for anyone else, since only that account's userdata gets the settings; vrk8s1's `tv` account starts Kodi that way from the Bigscreen home screen, which lists every installed desktop entry.
+    The 04:10 JSON-RPC call (`kodi-scan.service`) rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
+    It reaches only a running Kodi, so `kodi.nightlyScan = false` turns it off on vrk8s1, where Kodi is usually closed and rescans on each start through the `videolibrary.updateonstartup` and `musiclibrary.updateonstartup` settings instead.
+    agreus keeps the timer, since its Kodi restarts after every idle quit and would rescan each time.
     Media sources are WebDAV shares from copyparty in the-cluster (`apps/media`), written to a store-linked `sources.xml`, so sources added in Kodi's UI do not persist.
   - `kiosk/` - A web page in Firefox kiosk mode under cage, always on, on pik8s3's display, where it shows the `uptime/` status page.
     Its user slice is capped at `kiosk.memoryMax`; on a Kubernetes node, reserve that much from the kubelet.

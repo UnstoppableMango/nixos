@@ -36,18 +36,33 @@ let
     ) sources}
     </sources>
   '';
+  # Kodi reads the JSON-RPC TCP port only from here, never from guisettings.xml.
+  advancedSettingsXml = pkgs.writeText "advancedsettings.xml" ''
+    <advancedsettings version="1.0">
+      <jsonrpc>
+        <tcpport>${toString cfg.jsonRpcPort}</tcpport>
+      </jsonrpc>
+    </advancedsettings>
+  '';
 
   webserverPassword = config.clan.core.vars.generators.kodi-webserver.files.password.path;
 
-  kodiCommand = pkgs.writeShellScriptBin "kodi" ''
-    ${lib.getExe cfg.applySettings} || true
-    exec ${lib.getExe' cfg.package "kodi"} "$@"
-  '';
-  # Earlier paths win, so this kodi replaces the package's.
+  # applySettings writes only kodi.user's userdata.
+  withSettings =
+    name:
+    pkgs.writeShellScriptBin name ''
+      if [ "$(${lib.getExe' pkgs.coreutils "id"} -un)" = ${lib.escapeShellArg cfg.user} ]; then
+        ${lib.getExe cfg.applySettings} || true
+      fi
+      exec ${lib.getExe' cfg.package name} "$@"
+    '';
+  kodiCommand = withSettings "kodi";
+  # Earlier paths win, so these replace the package's.
   launcher = pkgs.symlinkJoin {
     name = "kodi-launcher";
     paths = [
       kodiCommand
+      (withSettings "kodi-standalone")
       cfg.package
     ];
     postBuild = ''
@@ -88,7 +103,7 @@ in
       readOnly = true;
       description = "Writes `settings` and the web server password into guisettings.xml. Run it before each start of Kodi.";
       default = pkgs.writeShellApplication {
-        name = "htpc-kodi-settings";
+        name = "kodi-settings";
         runtimeInputs = [ pkgs.xmlstarlet ];
         text = ''
           f=${userdata}/guisettings.xml
@@ -113,7 +128,25 @@ in
       };
     };
 
-    desktopEntry = lib.mkEnableOption "Kodi in the application menu, with a `kodi` command that runs `applySettings` before each start";
+    desktopEntry = lib.mkEnableOption "Kodi in the application menu, with `kodi` and `kodi-standalone` commands that run `applySettings` before each start by `user`";
+
+    webserverPort = lib.mkOption {
+      type = lib.types.port;
+      default = 8080;
+      description = "Port of Kodi's web server, which also serves JSON-RPC over HTTP.";
+    };
+
+    jsonRpcPort = lib.mkOption {
+      type = lib.types.port;
+      default = 9090;
+      description = "Port of Kodi's JSON-RPC TCP server, which remote-control apps use.";
+    };
+
+    nightlyScan = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Rescan the libraries at 04:10 through the web server, which needs Kodi running at that hour. A Kodi that is not can set `videolibrary.updateonstartup` and `musiclibrary.updateonstartup` instead, unless it restarts often, since each start then rescans.";
+    };
   };
 
   config = {
@@ -124,6 +157,7 @@ in
       "services.webserver" = "true";
       "services.webserverauthentication" = "true";
       "services.webserverusername" = "kodi";
+      "services.webserverport" = toString cfg.webserverPort;
     };
 
     # For Kore: `clan vars get <machine> kodi-webserver/password`.
@@ -145,10 +179,10 @@ in
       "d ${user.home}/.kodi 0755 ${cfg.user} ${user.group} -"
       "d ${userdata} 0755 ${cfg.user} ${user.group} -"
       "L+ ${userdata}/sources.xml - - - - ${sourcesXml}"
+      "L+ ${userdata}/advancedsettings.xml - - - - ${advancedSettingsXml}"
     ];
 
-    # Not videolibrary.updateonstartup: Kodi restarts after every idle quit.
-    systemd.services.htpc-kodi-scan = {
+    systemd.services.kodi-scan = lib.mkIf cfg.nightlyScan {
       description = "Scan Kodi's libraries for new media";
       startAt = "04:10";
       path = with pkgs; [
@@ -162,15 +196,15 @@ in
           printf 'user = "kodi:%s"\n' "$(cat ${webserverPassword})" |
             curl -sSf -K - -H 'Content-Type: application/json' \
               -d "{\"jsonrpc\":\"2.0\",\"method\":\"$method\",\"id\":1}" \
-              http://127.0.0.1:8080/jsonrpc
+              http://127.0.0.1:${toString cfg.webserverPort}/jsonrpc
           echo
         done
       '';
     };
 
     networking.firewall.allowedTCPPorts = [
-      8080
-      9090
+      cfg.webserverPort
+      cfg.jsonRpcPort
     ];
   };
 }
