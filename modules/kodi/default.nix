@@ -38,6 +38,25 @@ let
   '';
 
   webserverPassword = config.clan.core.vars.generators.kodi-webserver.files.password.path;
+
+  kodiCommand = pkgs.writeShellScriptBin "kodi" ''
+    ${lib.getExe cfg.applySettings} || true
+    exec ${lib.getExe' cfg.package "kodi"} "$@"
+  '';
+  # Earlier paths win, so this kodi replaces the package's.
+  launcher = pkgs.symlinkJoin {
+    name = "kodi-launcher";
+    paths = [
+      kodiCommand
+      cfg.package
+    ];
+    postBuild = ''
+      rm -r $out/share/applications
+      mkdir $out/share/applications
+      sed 's|^Exec=kodi|Exec=${lib.getExe kodiCommand}|' \
+        ${cfg.package}/share/applications/kodi.desktop >$out/share/applications/kodi.desktop
+    '';
+  };
 in
 {
   options.kodi = {
@@ -93,9 +112,13 @@ in
         '';
       };
     };
+
+    desktopEntry = lib.mkEnableOption "Kodi in the application menu, with a `kodi` command that runs `applySettings` before each start";
   };
 
   config = {
+    environment.systemPackages = lib.mkIf cfg.desktopEntry [ launcher ];
+
     # Kodi rewrites guisettings.xml on exit, so these are set before each start.
     kodi.settings = {
       "services.webserver" = "true";
