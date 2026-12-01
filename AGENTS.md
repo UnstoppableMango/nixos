@@ -63,6 +63,10 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 - `flake.nix` - Entry point; imports flake-parts modules; clan config via `./clan.nix`
 - `machines/` - Per-machine `configuration.nix` for every host (hades, agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9)
 - `modules/` - Shared NixOS modules imported by machine configs:
+  - `bigscreen/` - Plasma Bigscreen, Plasma's TV shell, on vrk8s1's TV: SDDM logs in the `bigscreen.user` account (default `tv`, uid 2001, created by the module) to the `plasma-bigscreen-wayland` session, and the normal `plasma` Wayland session stays in SDDM for manual logins.
+    nixpkgs packages Bigscreen but has no option for it, so the module registers the session itself and installs `plasma-nm`, `plasma-pa` and `kdeconnect-kde`, whose QML the home screen header imports; NixOS adds `plasma-nm` only with NetworkManager.
+    SDDM does not log back in after a logout, so the `tv` account, which has no password, returns only with a restart of `display-manager.service` or a reboot.
+    KWin keeps output settings per user in `~/.config/kwinoutputconfig.json` and starts on the TV's preferred mode, so HDR is turned on once per account: in System Settings, or for `tv` over SSH with `sudo -u tv XDG_RUNTIME_DIR=/run/user/2001 WAYLAND_DISPLAY=wayland-0 kscreen-doctor output.1.hdr.enable output.1.wcg.enable`.
   - `brave/` - Brave enterprise policy at `/etc/brave/policies/managed/`, currently just the `thecluster` managed-bookmarks folder.
     Brave itself is installed by the dotfiles repo's home-manager configuration; policy lives in `/etc`, which home-manager cannot write, so it is supplied here.
     The bookmark list is a plain data file (`modules/brave/bookmarks.nix`) shared with the `brave-bookmarks-policy` package in `flake.nix`, so darter, which is not a clan machine and has no Nix-managed `/etc`, installs the same file with `sudo install -Dm644 "$(nix build --no-link --print-out-paths github:UnstoppableMango/nixos#brave-bookmarks-policy)" /etc/brave/policies/managed/bookmarks.json`.
@@ -188,7 +192,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 | zeus          | Dual Xeon E5-2670 tower, legacy BIOS | Basement tower; clan-managed; rosequartz worker; BIOS-only grub, since its firmware's UEFI boot path crashes |
 | gaea          | EPYC 7502 rack box, UEFI | Basement rack server; clan-managed; rosequartz worker; systemd-boot |
 | apollo        | ASUS board, firmware mode unverified | Basement server; clan-managed; rosequartz worker; takes castor's dual-mode grub |
-| vrk8s1        | GIGABYTE B550I AORUS PRO AX, Ryzen 7 5700G, RTX 2080 Ti | Living-room tower; clan-managed; rosequartz GPU worker; systemd-boot |
+| vrk8s1        | GIGABYTE B550I AORUS PRO AX, Ryzen 7 5700G, RTX 2080 Ti | Living-room tower; clan-managed; rosequartz GPU worker; systemd-boot; Plasma Bigscreen on the Samsung Q90C as `tv` (`modules/bigscreen`), with Bluetooth for a DualShock 4 |
 | pik8s1–9      | Raspberry Pi 4B       | k8s cluster nodes; clan-managed; aarch64; pik8s7–9 (8GB) are the rosequartz control plane and pik8s4–5 (4GB) are etcd-only members (five etcd members in all); pik8s3 has left rosequartz and runs the Gatus uptime checker (`modules/uptime`), shown on its display; pik8s1, pik8s2 and pik8s6 have left rosequartz and run Pi-hole (`modules/pihole`) |
 
 ## Sub-Agent Guidance
