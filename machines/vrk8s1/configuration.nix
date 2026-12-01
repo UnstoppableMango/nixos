@@ -4,6 +4,7 @@
     ../../modules/bigscreen
     ../../modules/ceph
     ../../modules/gpu-worker
+    ../../modules/steam
     ./disk-config.nix
   ];
 
