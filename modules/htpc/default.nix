@@ -7,78 +7,18 @@
   lib,
   ...
 }:
-let
-  # The copy in Kodi's repository fails to import against urllib3 2.x.
-  kodi = pkgs.kodi-wayland.withPackages (p: [
-    p.jellyfin
-    p.joystick
-    p.plex-for-kodi
-  ]);
-
-  # Each source's content type lives in Kodi's database, set once from "Set content".
-  sources = {
-    video = [
-      "movies"
-      "movies4k"
-      "tv"
-      "tv4k"
-      "anime"
-      "youtube"
-    ];
-    music = [ "music" ];
-  };
-  source = dir: ''
-    <source>
-      <name>${dir}</name>
-      <path pathversion="1">davs://copyparty.thecluster.lan/${dir}/</path>
-      <allowsharing>true</allowsharing>
-    </source>
-  '';
-  sourcesXml = pkgs.writeText "sources.xml" ''
-    <sources>
-    ${lib.concatMapAttrsStringSep "\n" (
-      type: dirs: "<${type}>\n${lib.concatMapStrings source dirs}</${type}>"
-    ) sources}
-    </sources>
-  '';
-
-  # Kodi rewrites guisettings.xml on exit, so these are set before each start.
-  # A shutdown state of 0 is Quit.
-  settings = {
-    "powermanagement.shutdowntime" = "30";
-    "powermanagement.shutdownstate" = "0";
-    "services.webserver" = "true";
-    "services.webserverauthentication" = "true";
-    "services.webserverusername" = "kodi";
-  };
-  webserverPassword = config.clan.core.vars.generators.kodi-webserver.files.password.path;
-
-  applySettings = pkgs.writeShellApplication {
-    name = "htpc-kodi-settings";
-    runtimeInputs = [ pkgs.xmlstarlet ];
-    text = ''
-      f=/home/kodi/.kodi/userdata/guisettings.xml
-      [ -s "$f" ] || printf '<settings version="2">\n</settings>\n' >"$f"
-      set_setting() {
-        xmlstarlet ed -L \
-          -d "/settings/setting[@id='$1']" \
-          -s /settings -t elem -n setting -v "$2" \
-          -i '/settings/setting[last()]' -t attr -n id -v "$1" \
-          "$f"
-      }
-      ${lib.concatMapAttrsStringSep "\n" (
-        id: value: "set_setting ${lib.escapeShellArg id} ${lib.escapeShellArg value}"
-      ) settings}
-
-      # xmlstarlet does not escape &, which would start an entity.
-      if [ -r ${webserverPassword} ]; then
-        password=$(cat ${webserverPassword})
-        set_setting services.webserverpassword "''${password//&/&amp;}"
-      fi
-    '';
-  };
-in
 {
+  imports = [ ../kodi ];
+
+  kodi = {
+    user = "kodi";
+    # A shutdown state of 0 is Quit.
+    settings = {
+      "powermanagement.shutdowntime" = "30";
+      "powermanagement.shutdownstate" = "0";
+    };
+  };
+
   users.users.kodi = {
     isNormalUser = true;
     # Pinned, since the slice cap below is named after it. Clear of 1001, the
@@ -93,31 +33,10 @@ in
     ];
   };
 
-  # For Kore: `clan vars get agreus kodi-webserver/password`.
-  clan.core.vars.generators.kodi-webserver = {
-    files.password = {
-      secret = true;
-      owner = "kodi";
-    };
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.pwgen
-    ];
-    script = ''
-      pwgen -s 32 1 | tr -d '\n' > "$out/password"
-    '';
-  };
-
-  systemd.tmpfiles.rules = [
-    "d /home/kodi/.kodi 0755 kodi users -"
-    "d /home/kodi/.kodi/userdata 0755 kodi users -"
-    "L+ /home/kodi/.kodi/userdata/sources.xml - - - - ${sourcesXml}"
-  ];
-
   services.cage = {
     enable = true;
     user = "kodi";
-    program = "${kodi}/bin/kodi-standalone";
+    program = "${config.kodi.package}/bin/kodi-standalone";
     extraArguments = [
       "-d"
       "-s"
@@ -129,7 +48,7 @@ in
   systemd.services.cage-tty1 = {
     wantedBy = lib.mkForce [ "multi-user.target" ];
     serviceConfig = {
-      ExecStartPre = "-${lib.getExe applySettings}";
+      ExecStartPre = "-${lib.getExe config.kodi.applySettings}";
       Restart = "always";
       RestartSec = 5;
       # cage waits for Kodi on SIGTERM without signalling it. Matching the name keeps
@@ -149,27 +68,6 @@ in
       Type = "oneshot";
       ExecStart = "${pkgs.systemd}/bin/systemctl try-restart cage-tty1.service";
     };
-  };
-
-  # Not videolibrary.updateonstartup: Kodi restarts after every idle quit.
-  systemd.services.htpc-kodi-scan = {
-    description = "Scan Kodi's libraries for new media";
-    startAt = "04:10";
-    path = with pkgs; [
-      coreutils
-      curl
-    ];
-    serviceConfig.Type = "oneshot";
-    # On stdin, since other users can read the command line.
-    script = ''
-      for method in VideoLibrary.Scan AudioLibrary.Scan; do
-        printf 'user = "kodi:%s"\n' "$(cat ${webserverPassword})" |
-          curl -sSf -K - -H 'Content-Type: application/json' \
-            -d "{\"jsonrpc\":\"2.0\",\"method\":\"$method\",\"id\":1}" \
-            http://127.0.0.1:8080/jsonrpc
-        echo
-      done
-    '';
   };
 
   # Capped rather than reserved from the kubelet, so the scheduler counts memory
@@ -206,9 +104,4 @@ in
   environment.systemPackages = [ pkgs.alsa-utils ];
 
   hardware.bluetooth.enable = true;
-
-  networking.firewall.allowedTCPPorts = [
-    8080
-    9090
-  ];
 }

@@ -79,10 +79,14 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `desktops/` - Desktop environment modules (currently GNOME only)
   - `hardware/` - Hardware-specific modules (currently NVIDIA config)
   - `htpc/` - Kodi under the cage kiosk compositor on agreus, always running, usually with the TV off.
-    Kodi quits itself after 30 idle minutes in its menus (set in `guisettings.xml` before each start, along with the web server login: user `kodi` and the `kodi-webserver` var's password) and systemd restarts it fresh; a 04:00 restart covers playback left paused, which that timer ignores, and is also when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
-    A 04:10 JSON-RPC call rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
+    It imports `kodi/` for the `kodi` account and adds only what is particular to agreus.
+    Kodi quits itself after 30 idle minutes in its menus (a `kodi.settings` value) and systemd restarts it fresh; a 04:00 restart covers playback left paused, which that timer ignores, and is also when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
     Capped in kodi's user slice (`user-2000.slice`, named after its pinned uid) and not reserved from the kubelet, so the scheduler counts the memory Kodi has not grown into as free.
     Audio goes to the TV over HDMI, which shares a card with the analog jack; a WirePlumber rule prefers the `output:hdmi-stereo` profile so the card moves to it whenever the TV comes on, since it boots onto analog while the TV is off.
+  - `kodi/` - The Kodi setup shared by every machine that runs it, for the existing account in `kodi.user`.
+    It owns the Kodi package with its add-ons (`kodi.package`), the copyparty sources, the web server and its firewall ports, and the 04:10 library rescan; it does not start Kodi.
+    `kodi.applySettings` writes `kodi.settings` into `guisettings.xml`, along with the web server login (user `kodi` and the `kodi-webserver` var's password), and must run before each start, since Kodi rewrites that file on exit.
+    The 04:10 JSON-RPC call rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
     Media sources are WebDAV shares from copyparty in the-cluster (`apps/media`), written to a store-linked `sources.xml`, so sources added in Kodi's UI do not persist.
   - `kiosk/` - A web page in Firefox kiosk mode under cage, always on, on pik8s3's display, where it shows the `uptime/` status page.
     Its user slice is capped at `kiosk.memoryMax`; on a Kubernetes node, reserve that much from the kubelet.
