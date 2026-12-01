@@ -90,6 +90,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `kodi/` - The Kodi setup shared by every machine that runs it, for the existing account in `kodi.user`.
     It owns the Kodi package with its add-ons (`kodi.package`), the copyparty sources, the web server and its firewall ports, and the 04:10 library rescan; it does not start Kodi.
     `kodi.applySettings` writes `kodi.settings` into `guisettings.xml`, along with the web server login (user `kodi` and the `kodi-webserver` var's password), and must run before each start, since Kodi rewrites that file on exit.
+    `kodi.desktopEntry` installs Kodi with a desktop entry and a `kodi` command that both run `kodi.applySettings` first; vrk8s1's `tv` account starts Kodi that way from the Bigscreen home screen, which lists every installed desktop entry.
     The 04:10 JSON-RPC call rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
     Media sources are WebDAV shares from copyparty in the-cluster (`apps/media`), written to a store-linked `sources.xml`, so sources added in Kodi's UI do not persist.
   - `kiosk/` - A web page in Firefox kiosk mode under cage, always on, on pik8s3's display, where it shows the `uptime/` status page.
@@ -192,7 +193,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 | zeus          | Dual Xeon E5-2670 tower, legacy BIOS | Basement tower; clan-managed; rosequartz worker; BIOS-only grub, since its firmware's UEFI boot path crashes |
 | gaea          | EPYC 7502 rack box, UEFI | Basement rack server; clan-managed; rosequartz worker; systemd-boot |
 | apollo        | ASUS board, firmware mode unverified | Basement server; clan-managed; rosequartz worker; takes castor's dual-mode grub |
-| vrk8s1        | GIGABYTE B550I AORUS PRO AX, Ryzen 7 5700G, RTX 2080 Ti | Living-room tower; clan-managed; rosequartz GPU worker; systemd-boot; Plasma Bigscreen on the Samsung Q90C as `tv` (`modules/bigscreen`), with Bluetooth for a DualShock 4 |
+| vrk8s1        | GIGABYTE B550I AORUS PRO AX, Ryzen 7 5700G, RTX 2080 Ti | Living-room tower; clan-managed; rosequartz GPU worker; systemd-boot; Plasma Bigscreen on the Samsung Q90C as `tv` (`modules/bigscreen`), with Bluetooth for a DualShock 4 and Kodi on the home screen (`modules/kodi`) |
 | pik8s1–9      | Raspberry Pi 4B       | k8s cluster nodes; clan-managed; aarch64; pik8s7–9 (8GB) are the rosequartz control plane and pik8s4–5 (4GB) are etcd-only members (five etcd members in all); pik8s3 has left rosequartz and runs the Gatus uptime checker (`modules/uptime`), shown on its display; pik8s1, pik8s2 and pik8s6 have left rosequartz and run Pi-hole (`modules/pihole`) |
 
 ## Sub-Agent Guidance
