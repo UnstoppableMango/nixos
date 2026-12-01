@@ -1,8 +1,11 @@
 { pkgs, ... }:
 {
   imports = [
+    ../../modules/bigscreen
     ../../modules/ceph
     ../../modules/gpu-worker
+    ../../modules/kodi
+    ../../modules/steam
     ./disk-config.nix
   ];
 
@@ -30,6 +33,24 @@
 
   # Wi-Fi is unused, and rtw89 is a suspect in its kernel panics.
   boot.blacklistedKernelModules = [ "rtw89_8852ce" ];
+
+  # The DualShock 4 pairs through btusb, on the same card as the blacklisted Wi-Fi.
+  hardware.bluetooth.enable = true;
+
+  bigscreen.enable = true;
+
+  # Kodi runs only when started from the home screen, so it is rarely up at 04:10.
+  kodi = {
+    user = "tv";
+    desktopEntry = true;
+    nightlyScan = false;
+    webserverPort = 8089;
+    jsonRpcPort = 9099;
+    settings = {
+      "videolibrary.updateonstartup" = "true";
+      "musiclibrary.updateonstartup" = "true";
+    };
+  };
 
   # The living room's switch is unmanaged, so vrk8s1 tags VLAN 20 itself and the
   # managed port feeding that switch carries it tagged. The NIC takes no address
