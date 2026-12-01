@@ -4,6 +4,7 @@
     ../../modules/bigscreen
     ../../modules/ceph
     ../../modules/gpu-worker
+    ../../modules/kodi
     ../../modules/steam
     ./disk-config.nix
   ];
@@ -37,6 +38,11 @@
   hardware.bluetooth.enable = true;
 
   bigscreen.enable = true;
+
+  kodi = {
+    user = "tv";
+    desktopEntry = true;
+  };
 
   # The living room's switch is unmanaged, so vrk8s1 tags VLAN 20 itself and the
   # managed port feeding that switch carries it tagged. The NIC takes no address
