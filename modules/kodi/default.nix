@@ -114,6 +114,12 @@ in
     };
 
     desktopEntry = lib.mkEnableOption "Kodi in the application menu, with a `kodi` command that runs `applySettings` before each start";
+
+    nightlyScan = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Rescan the libraries at 04:10 through the web server, which needs Kodi running at that hour. A Kodi that is not can set `videolibrary.updateonstartup` and `musiclibrary.updateonstartup` instead, unless it restarts often, since each start then rescans.";
+    };
   };
 
   config = {
@@ -148,8 +154,7 @@ in
       "e ${user.home}/kodi_crashlog-*.log - - - 7d"
     ];
 
-    # Not videolibrary.updateonstartup: Kodi restarts after every idle quit.
-    systemd.services.kodi-scan = {
+    systemd.services.kodi-scan = lib.mkIf cfg.nightlyScan {
       description = "Scan Kodi's libraries for new media";
       startAt = "04:10";
       path = with pkgs; [
