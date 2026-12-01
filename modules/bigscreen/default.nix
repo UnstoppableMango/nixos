@@ -26,8 +26,7 @@ in
   config = lib.mkIf cfg.enable {
     users.users.${cfg.user} = {
       isNormalUser = true;
-      # Pinned, so a cap on its user slice can name it. NixOS never changes an
-      # existing uid.
+      # Keep in sync with /run/user/2001 in AGENTS.md's HDR command.
       uid = 2001;
       # /dev/uinput, through the package's udev rule.
       extraGroups = [ "input" ];
