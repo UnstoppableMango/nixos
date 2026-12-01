@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ../../modules/bigscreen
     ../../modules/ceph
     ../../modules/gpu-worker
     ./disk-config.nix
@@ -30,6 +31,11 @@
 
   # Wi-Fi is unused, and rtw89 is a suspect in its kernel panics.
   boot.blacklistedKernelModules = [ "rtw89_8852ce" ];
+
+  # The DualShock 4 pairs through btusb, on the same card as the blacklisted Wi-Fi.
+  hardware.bluetooth.enable = true;
+
+  bigscreen.enable = true;
 
   # The living room's switch is unmanaged, so vrk8s1 tags VLAN 20 itself and the
   # managed port feeding that switch carries it tagged. The NIC takes no address
