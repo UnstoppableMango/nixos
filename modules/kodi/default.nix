@@ -88,7 +88,7 @@ in
       readOnly = true;
       description = "Writes `settings` and the web server password into guisettings.xml. Run it before each start of Kodi.";
       default = pkgs.writeShellApplication {
-        name = "htpc-kodi-settings";
+        name = "kodi-settings";
         runtimeInputs = [ pkgs.xmlstarlet ];
         text = ''
           f=${userdata}/guisettings.xml
@@ -149,7 +149,7 @@ in
     ];
 
     # Not videolibrary.updateonstartup: Kodi restarts after every idle quit.
-    systemd.services.htpc-kodi-scan = {
+    systemd.services.kodi-scan = {
       description = "Scan Kodi's libraries for new media";
       startAt = "04:10";
       path = with pkgs; [
