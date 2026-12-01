@@ -47,15 +47,22 @@ let
 
   webserverPassword = config.clan.core.vars.generators.kodi-webserver.files.password.path;
 
-  kodiCommand = pkgs.writeShellScriptBin "kodi" ''
-    ${lib.getExe cfg.applySettings} || true
-    exec ${lib.getExe' cfg.package "kodi"} "$@"
-  '';
-  # Earlier paths win, so this kodi replaces the package's.
+  # applySettings writes only kodi.user's userdata.
+  withSettings =
+    name:
+    pkgs.writeShellScriptBin name ''
+      if [ "$(${lib.getExe' pkgs.coreutils "id"} -un)" = ${lib.escapeShellArg cfg.user} ]; then
+        ${lib.getExe cfg.applySettings} || true
+      fi
+      exec ${lib.getExe' cfg.package name} "$@"
+    '';
+  kodiCommand = withSettings "kodi";
+  # Earlier paths win, so these replace the package's.
   launcher = pkgs.symlinkJoin {
     name = "kodi-launcher";
     paths = [
       kodiCommand
+      (withSettings "kodi-standalone")
       cfg.package
     ];
     postBuild = ''
@@ -121,7 +128,7 @@ in
       };
     };
 
-    desktopEntry = lib.mkEnableOption "Kodi in the application menu, with a `kodi` command that runs `applySettings` before each start";
+    desktopEntry = lib.mkEnableOption "Kodi in the application menu, with `kodi` and `kodi-standalone` commands that run `applySettings` before each start by `user`";
 
     webserverPort = lib.mkOption {
       type = lib.types.port;
