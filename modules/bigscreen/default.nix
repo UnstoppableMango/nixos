@@ -28,9 +28,11 @@ in
       isNormalUser = true;
       # Keep in sync with /run/user/2001 in AGENTS.md's HDR command.
       uid = 2001;
-      # /dev/uinput, through the package's udev rule.
-      extraGroups = [ "input" ];
+      # Not input, which would also open every evdev device to it.
+      extraGroups = [ "uinput" ];
     };
+
+    hardware.uinput.enable = true;
 
     services.desktopManager.plasma6.enable = true;
 
