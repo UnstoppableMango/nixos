@@ -36,6 +36,14 @@ let
     ) sources}
     </sources>
   '';
+  # Kodi reads the JSON-RPC TCP port only from here, never from guisettings.xml.
+  advancedSettingsXml = pkgs.writeText "advancedsettings.xml" ''
+    <advancedsettings version="1.0">
+      <jsonrpc>
+        <tcpport>${toString cfg.jsonRpcPort}</tcpport>
+      </jsonrpc>
+    </advancedsettings>
+  '';
 
   webserverPassword = config.clan.core.vars.generators.kodi-webserver.files.password.path;
 
@@ -115,6 +123,18 @@ in
 
     desktopEntry = lib.mkEnableOption "Kodi in the application menu, with a `kodi` command that runs `applySettings` before each start";
 
+    webserverPort = lib.mkOption {
+      type = lib.types.port;
+      default = 8080;
+      description = "Port of Kodi's web server, which also serves JSON-RPC over HTTP.";
+    };
+
+    jsonRpcPort = lib.mkOption {
+      type = lib.types.port;
+      default = 9090;
+      description = "Port of Kodi's JSON-RPC TCP server, which remote-control apps use.";
+    };
+
     nightlyScan = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -130,6 +150,7 @@ in
       "services.webserver" = "true";
       "services.webserverauthentication" = "true";
       "services.webserverusername" = "kodi";
+      "services.webserverport" = toString cfg.webserverPort;
     };
 
     # For Kore: `clan vars get <machine> kodi-webserver/password`.
@@ -151,6 +172,7 @@ in
       "d ${user.home}/.kodi 0755 ${cfg.user} ${user.group} -"
       "d ${userdata} 0755 ${cfg.user} ${user.group} -"
       "L+ ${userdata}/sources.xml - - - - ${sourcesXml}"
+      "L+ ${userdata}/advancedsettings.xml - - - - ${advancedSettingsXml}"
     ];
 
     systemd.services.kodi-scan = lib.mkIf cfg.nightlyScan {
@@ -167,15 +189,15 @@ in
           printf 'user = "kodi:%s"\n' "$(cat ${webserverPassword})" |
             curl -sSf -K - -H 'Content-Type: application/json' \
               -d "{\"jsonrpc\":\"2.0\",\"method\":\"$method\",\"id\":1}" \
-              http://127.0.0.1:8080/jsonrpc
+              http://127.0.0.1:${toString cfg.webserverPort}/jsonrpc
           echo
         done
       '';
     };
 
     networking.firewall.allowedTCPPorts = [
-      8080
-      9090
+      cfg.webserverPort
+      cfg.jsonRpcPort
     ];
   };
 }
