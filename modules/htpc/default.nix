@@ -112,6 +112,7 @@ in
     "d /home/kodi/.kodi 0755 kodi users -"
     "d /home/kodi/.kodi/userdata 0755 kodi users -"
     "L+ /home/kodi/.kodi/userdata/sources.xml - - - - ${sourcesXml}"
+    "e /home/kodi/kodi_crashlog-*.log - - - 7d"
   ];
 
   services.cage = {
@@ -131,7 +132,10 @@ in
     serviceConfig = {
       ExecStartPre = "-${lib.getExe applySettings}";
       Restart = "always";
+      # Kodi aborts at start while no display is connected.
       RestartSec = 5;
+      RestartSteps = 5;
+      RestartMaxDelaySec = "5min";
       # cage waits for Kodi on SIGTERM without signalling it. Matching the name keeps
       # container processes sharing the uid out of it.
       ExecStop = "-${pkgs.procps}/bin/pkill -TERM -u kodi -x kodi.bin";
