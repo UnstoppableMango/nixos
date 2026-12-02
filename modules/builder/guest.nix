@@ -48,6 +48,10 @@ in
   config = {
     system.stateVersion = lib.trivial.release;
 
+    # On gaea's EPYC, systemd cannot rule out SEV and ignores SMBIOS credentials,
+    # so microvm.nix's notify socket has to come from the kernel command line.
+    boot.kernelParams = [ "systemd.set_credential=vmm.notify_socket:vsock-stream:2:8888" ];
+
     microvm = {
       hypervisor = "cloud-hypervisor";
       vsock.cid = net.cid;
