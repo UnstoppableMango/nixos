@@ -220,7 +220,10 @@ in
         etcdMembers = lib.attrNames (lib.filterAttrs (_: m: m.role == "control-plane") rosequartz.machines);
       in
       {
-        hosts = builtins.mapAttrs (_: host: host.ip) (builtins.removeAttrs managed [ "pik8s3" ]);
+        hosts = builtins.mapAttrs (_: host: host.ip) (builtins.removeAttrs managed [ "pik8s3" ]) // {
+          # pfSense drops pings from VLAN 20 to hades' VLAN 1 address.
+          hades = "10.0.69.69";
+        };
         inherit (rosequartz) vip;
         apiservers = lib.genAttrs rosequartz.services.apiserver.machines ipOf;
         etcd = lib.genAttrs etcdMembers ipOf;
