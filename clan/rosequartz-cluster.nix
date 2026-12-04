@@ -225,6 +225,15 @@ in
           '';
         }
       )
+
+      # MetalLB speakers gossip L2 ownership here. Blocked, every speaker
+      # announces every LoadBalancer IP and long connections get reset.
+      {
+        networking.firewall.extraCommands = ''
+          iptables -A nixos-fw -p tcp --dport 7946 -s 10.0.69.0/24 -j nixos-fw-accept
+          iptables -A nixos-fw -p udp --dport 7946 -s 10.0.69.0/24 -j nixos-fw-accept
+        '';
+      }
     ];
 
     loadbalancer = {
