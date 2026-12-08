@@ -63,6 +63,12 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 - `flake.nix` - Entry point; imports flake-parts modules; clan config via `./clan.nix`
 - `machines/` - Per-machine `configuration.nix` for every host (hades, agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9)
 - `modules/` - Shared NixOS modules imported by machine configs:
+  - `bigscreen/` - Plasma Bigscreen, Plasma's TV shell, on vrk8s1's TV: SDDM logs in the `bigscreen.user` account (default `tv`, uid 2001, created by the module) to the `plasma-bigscreen-wayland` session, and the normal `plasma` Wayland session stays in SDDM for manual logins.
+    nixpkgs packages Bigscreen but has no option for it, so the module registers the session itself and installs `plasma-nm`, `plasma-pa` and `kdeconnect-kde`, whose QML the home screen header imports; NixOS adds `plasma-nm` only with NetworkManager.
+    SDDM does not log back in after a logout, so the `tv` account, which has no password, returns only with a restart of `display-manager.service` or a reboot.
+    KWin keeps output settings per user in `~/.config/kwinoutputconfig.json` and starts on the TV's preferred mode, so HDR is turned on once per account: in System Settings, or for `tv` over SSH with `sudo -u tv XDG_RUNTIME_DIR=/run/user/2001 WAYLAND_DISPLAY=wayland-0 kscreen-doctor output.1.hdr.enable output.1.wcg.enable`.
+  - `steam/` - Steam (vrk8s1), plus a `Steam Big Picture` launcher, since Steam's own entry opens the desktop client.
+    Its unfree packages are allowed by name with `nixpkgs.config.allowUnfreePackages`, which merges across modules, unlike the single `allowUnfreePredicate` in `gpu-worker/`.
   - `brave/` - Brave enterprise policy at `/etc/brave/policies/managed/`, currently just the `thecluster` managed-bookmarks folder.
     Brave itself is installed by the dotfiles repo's home-manager configuration; policy lives in `/etc`, which home-manager cannot write, so it is supplied here.
     The bookmark list is a plain data file (`modules/brave/bookmarks.nix`) shared with the `brave-bookmarks-policy` package in `flake.nix`, so darter, which is not a clan machine and has no Nix-managed `/etc`, installs the same file with `sudo install -Dm644 "$(nix build --no-link --print-out-paths github:UnstoppableMango/nixos#brave-bookmarks-policy)" /etc/brave/policies/managed/bookmarks.json`.
@@ -79,10 +85,18 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `desktops/` - Desktop environment modules (currently GNOME only)
   - `hardware/` - Hardware-specific modules (currently NVIDIA config)
   - `htpc/` - Kodi under the cage kiosk compositor on agreus, always running, usually with the TV off.
-    Kodi quits itself after 30 idle minutes in its menus (set in `guisettings.xml` before each start, along with the web server login: user `kodi` and the `kodi-webserver` var's password) and systemd restarts it fresh; a 04:00 restart covers playback left paused, which that timer ignores, and is also when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
-    A 04:10 JSON-RPC call rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
+    It imports `kodi/` for the `kodi` account and adds only what is particular to agreus.
+    Kodi quits itself after 30 idle minutes in its menus (a `kodi.settings` value) and systemd restarts it fresh; a 04:00 restart covers playback left paused, which that timer ignores, and is also when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
     Capped in kodi's user slice (`user-2000.slice`, named after its pinned uid) and not reserved from the kubelet, so the scheduler counts the memory Kodi has not grown into as free.
     Audio goes to the TV over HDMI, which shares a card with the analog jack; a WirePlumber rule prefers the `output:hdmi-stereo` profile so the card moves to it whenever the TV comes on, since it boots onto analog while the TV is off.
+  - `kodi/` - The Kodi setup shared by every machine that runs it, for the existing account in `kodi.user`.
+    It owns the Kodi package with its add-ons (`kodi.package`), the copyparty sources, the web server and its firewall ports, and the 04:10 library rescan; it does not start Kodi.
+    `kodi.applySettings` writes `kodi.settings` into `guisettings.xml`, along with the web server login (user `kodi` and the `kodi-webserver` var's password), and must run before each start, since Kodi rewrites that file on exit.
+    `kodi.webserverPort` and `kodi.jsonRpcPort` (8080 and 9090 by default, 8089 and 9099 on vrk8s1) set the web server port and the JSON-RPC TCP port that remote-control apps use; Kodi reads the second only from `advancedsettings.xml`, which the module links from the store, so changes made there by hand do not persist.
+    `kodi.desktopEntry` installs Kodi with a desktop entry and `kodi` and `kodi-standalone` commands, which all run `kodi.applySettings` first when started by `kodi.user` and start plain Kodi for anyone else, since only that account's userdata gets the settings; vrk8s1's `tv` account starts Kodi that way from the Bigscreen home screen, which lists every installed desktop entry.
+    The 04:10 JSON-RPC call (`kodi-scan.service`) rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
+    It reaches only a running Kodi, so `kodi.nightlyScan = false` turns it off on vrk8s1, where Kodi is usually closed and rescans on each start through the `videolibrary.updateonstartup` and `musiclibrary.updateonstartup` settings instead.
+    agreus keeps the timer, since its Kodi restarts after every idle quit and would rescan each time.
     Media sources are WebDAV shares from copyparty in the-cluster (`apps/media`), written to a store-linked `sources.xml`, so sources added in Kodi's UI do not persist.
   - `kiosk/` - A web page in Firefox kiosk mode under cage, always on, on pik8s3's display, where it shows the `uptime/` status page.
     Its user slice is capped at `kiosk.memoryMax`; on a Kubernetes node, reserve that much from the kubelet.
@@ -184,7 +198,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 | zeus          | Dual Xeon E5-2670 tower, legacy BIOS | Basement tower; clan-managed; rosequartz worker; BIOS-only grub, since its firmware's UEFI boot path crashes |
 | gaea          | EPYC 7502 rack box, UEFI | Basement rack server; clan-managed; rosequartz worker; systemd-boot |
 | apollo        | ASUS board, firmware mode unverified | Basement server; clan-managed; rosequartz worker; takes castor's dual-mode grub |
-| vrk8s1        | GIGABYTE B550I AORUS PRO AX, Ryzen 7 5700G, RTX 2080 Ti | Living-room tower; clan-managed; rosequartz GPU worker; systemd-boot |
+| vrk8s1        | GIGABYTE B550I AORUS PRO AX, Ryzen 7 5700G, RTX 2080 Ti | Living-room tower; clan-managed; rosequartz GPU worker; systemd-boot; Plasma Bigscreen on the Samsung Q90C as `tv` (`modules/bigscreen`), with Bluetooth for a DualShock 4, and Kodi (`modules/kodi`) and Steam (`modules/steam`) on the home screen |
 | pik8s1–9      | Raspberry Pi 4B       | k8s cluster nodes; clan-managed; aarch64; pik8s7–9 (8GB) are the rosequartz control plane and pik8s4–5 (4GB) are etcd-only members (five etcd members in all); pik8s3 has left rosequartz and runs the Gatus uptime checker (`modules/uptime`), shown on its display; pik8s1, pik8s2 and pik8s6 have left rosequartz and run Pi-hole (`modules/pihole`) |
 
 ## Sub-Agent Guidance
