@@ -217,8 +217,8 @@ Decided in [#514](https://github.com/UnstoppableMango/nixos/issues/514).
 
 unmango/pkgs, unmango/pulumipkgs and unmango/kubepkgs run on hosted GitHub Actions only, cached in Cachix.
 UnstoppableMango/nix is an application repo, not a collection.
-Consumers keep `inputs.nixpkgs.follows` on a collection and build its packages against their nixpkgs, so the collection's cache never holds their builds.
-Attic and the consumer's Cachix cache hold them instead.
+Consumers keep `inputs.nixpkgs.follows` on a collection and build its packages against their nixpkgs, so the collection's cache holds their builds only when both lock the same nixpkgs.
+A public consumer's builds reach attic and its Cachix cache instead; a private one's reach neither.
 
 - `collection-ci.yml` evaluates base and head with `nix-eval-jobs` and builds only the outputs whose `.drv` changed, on x86_64-linux, aarch64-linux and aarch64-darwin, on PRs and `main`.
   The `required` gate aggregates the matrix.
