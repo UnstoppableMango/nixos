@@ -110,7 +110,8 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     `clan.nix` adds the clan vars; the VMs on gaea import the push alone.
   - `attic/` - The attic binary cache in a microVM on gaea (cloud-hypervisor, no virtiofs), on the `vms/attic` logical volume, which the guest formats on first boot and mounts at `/var/lib`.
     The cache is `thecluster`, public for pulls, at `http://10.0.69.11:8080/thecluster`; paths go 90 days after last access.
-    Its secrets are gaea's clan vars: `attic-signing` (the cache key, set into atticd's database at every boot, its public half committed), `attic-token-key` (signs every token, so replacing it revokes them all) and `attic-push-token` (pull and push only, for the builder VM).
+    A second cache, `private`, refuses anonymous pulls and signs with the same key.
+    Its secrets are gaea's clan vars: `attic-signing` (the key both caches sign with, set into atticd's database at every boot, its public half committed), `attic-token-key` (signs every token, so replacing it revokes them all), `attic-push-token` (pull and push on `thecluster` only, for the builder VM) and `attic-runner-token` (pull and push on `private` only, for the Gitea runner).
     The VM pushes free space on `/var/lib` to `attic_disk`, failing under 15%; addresses and the firewall rules are in `NETWORK.md`.
   - `builder/` - The builder microVM on gaea: its own nix-daemon and one Hercules CI agent per account, with `/nix` on the `vms/builder` logical volume.
     The store is an overlay over the system closure with a persistent database, so each boot runs `nix-store --verify --repair` to drop or refetch paths an earlier closure carried.

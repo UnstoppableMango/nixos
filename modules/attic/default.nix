@@ -55,6 +55,19 @@ in
       '';
     };
 
+    # The Gitea runner's token: pull and push on the private cache, nothing else.
+    clan.core.vars.generators.attic-runner-token = {
+      dependencies = [ "attic-token-key" ];
+      files.token.secret = true;
+      runtimeInputs = [ pkgs.attic-server ];
+      script = ''
+        set -a
+        . "$in/attic-token-key/env"
+        atticadm -f ${atticdConfig} make-token --sub gitea-runner --validity 10y \
+          --pull ${net.privateCache} --push ${net.privateCache} | tr -d '\n' > "$out/token"
+      '';
+    };
+
     vmHost.vms.attic = {
       inherit (net) tap host prefixLength;
       secrets = {

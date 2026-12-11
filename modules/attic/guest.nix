@@ -15,15 +15,23 @@ let
   atticadm = "${lib.getExe' pkgs.attic-server "atticadm"} -f ${atticdConfig}";
 
   # Paths signed by the upstream keys are not pushed.
-  cacheConfig = (pkgs.formats.json { }).generate "cache-config.json" {
-    is_public = true;
-    store_dir = "/nix/store";
-    priority = 41;
-    upstream_cache_key_names = [
-      "cache.nixos.org-1"
-      "nix-community.cachix.org-1"
-    ];
+  cacheConfig =
+    isPublic:
+    (pkgs.formats.json { }).generate "cache-config.json" {
+      is_public = isPublic;
+      store_dir = "/nix/store";
+      priority = 41;
+      upstream_cache_key_names = [
+        "cache.nixos.org-1"
+        "nix-community.cachix.org-1"
+      ];
+    };
+  # Both sign with the one key.
+  caches = {
+    ${net.cache} = true;
+    ${net.privateCache} = false;
   };
+  forCaches = f: lib.concatStrings (lib.mapAttrsToList f caches);
 in
 {
   options.attic = {
@@ -137,10 +145,10 @@ in
       };
     };
 
-    # Creates the cache, or brings it back in line, with the key from the
+    # Creates the caches, or brings them back in line, with the key from the
     # host: the attic CLI cannot import one.
     systemd.services.attic-cache = {
-      description = "Configure the ${net.cache} cache";
+      description = "Configure the attic caches";
       wantedBy = [ "multi-user.target" ];
       requires = [ "atticd.service" ];
       after = [ "atticd.service" ];
@@ -158,25 +166,29 @@ in
       };
       script = ''
         token=$(${atticadm} make-token --sub setup --validity "5 minutes" \
-          --pull ${net.cache} --create-cache ${net.cache} --configure-cache ${net.cache})
+          ${forCaches (name: _: "--pull ${name} --create-cache ${name} --configure-cache ${name} ")})
         body="$RUNTIME_DIRECTORY/body"
-        jq --rawfile key "$CREDENTIALS_DIRECTORY/signing-key" \
-          '.keypair.Keypair = ($key | rtrimstr("\n"))' ${cacheConfig} > "$body"
 
         configure() {
           printf 'header = "Authorization: Bearer %s"\n' "$token" |
             curl --config - --silent --show-error --output /dev/null --write-out '%{http_code}' \
             --retry 30 --retry-connrefused --retry-delay 1 -X "$1" \
             -H 'Content-Type: application/json' --data-binary "@$body" \
-            http://127.0.0.1:${toString net.port}/_api/v1/cache-config/${net.cache}
+            "http://127.0.0.1:${toString net.port}/_api/v1/cache-config/$2"
         }
-        status=$(configure PATCH)
-        if [[ $status == 404 ]]; then status=$(configure POST); fi
-        if [[ $status != 200 ]]; then
-          echo "cache-config answered $status" >&2
-          exit 1
-        fi
-      '';
+      ''
+      + forCaches (
+        name: isPublic: ''
+          jq --rawfile key "$CREDENTIALS_DIRECTORY/signing-key" \
+            '.keypair.Keypair = ($key | rtrimstr("\n"))' ${cacheConfig isPublic} > "$body"
+          status=$(configure PATCH ${name})
+          if [[ $status == 404 ]]; then status=$(configure POST ${name}); fi
+          if [[ $status != 200 ]]; then
+            echo "cache-config for ${name} answered $status" >&2
+            exit 1
+          fi
+        ''
+      );
     };
 
     diskPush = {
