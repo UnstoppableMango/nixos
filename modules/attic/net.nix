@@ -9,4 +9,5 @@
   cid = 3;
   port = 8080;
   cache = "thecluster";
+  privateCache = "private";
 }
