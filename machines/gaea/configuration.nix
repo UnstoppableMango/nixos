@@ -12,7 +12,6 @@ let
 in
 {
   imports = [
-    ../../modules/arc-runner-store
     ../../modules/attic
     ../../modules/builder
     ../../modules/cache/raspberrypi.nix
@@ -24,8 +23,6 @@ in
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
-
-  arcRunnerStore.enable = true;
 
   # No swap, so capping the host's builds keeps the OOM killer off the OSDs.
   # Half the default weights, so kubelet and the OSDs win contention.

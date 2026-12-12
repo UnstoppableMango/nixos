@@ -1,7 +1,6 @@
 { pkgs, ... }:
 {
   imports = [
-    ../../modules/arc-runner-store
     ../../modules/ceph
     ../../modules/ceph-cluster-network
     ../../modules/gpu-worker
@@ -9,8 +8,6 @@
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
-
-  arcRunnerStore.enable = true;
 
   # No CI here: eight OSD memory requests leave no room for it.
   services.kubernetes.kubelet.extraConfig = {

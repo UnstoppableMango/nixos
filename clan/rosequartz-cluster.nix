@@ -62,13 +62,8 @@ let
     apollo = {
       role = "worker";
       ip = "10.0.69.12";
-      # The runner pods mount a node-local nix store, so they only run
-      # where `arcRunnerStore.enable` holds.
-      nodeLabels = {
-        "thecluster.lan/ci-runner" = "true";
-        # The GTX 1060. The `nvidia` containerd handler exists only on GPU workers.
-        "nvidia.com/gpu.present" = "true";
-      };
+      # The GTX 1060. The `nvidia` containerd handler exists only on GPU workers.
+      nodeLabels."nvidia.com/gpu.present" = "true";
       maxPods = 150;
     };
 
@@ -88,9 +83,6 @@ let
     gaea = {
       role = "worker";
       ip = "10.0.69.11";
-      # The runner pods mount a node-local nix store, so they only run
-      # where `arcRunnerStore.enable` holds.
-      nodeLabels."thecluster.lan/ci-runner" = "true";
       maxPods = 250;
     };
   };
