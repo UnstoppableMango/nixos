@@ -61,7 +61,7 @@ Decided in [#503](https://github.com/UnstoppableMango/nixos/issues/503) and [Cho
 - Network: an isolated bridge with NAT to the internet.
   The only LAN destination it can reach is the attic VM; not the host, the clan machines, rosequartz or the management network.
 - Substituters: attic, cache.nixos.org and nix-community, with `fallback = true`.
-- It holds attic's push-only token and no signing key.
+- It holds attic's push-only token, no signing key and no Cachix token.
 - ARC runner pods never schedule on a builder host, so the VM's CPU share holds under load while kubelet and the OSDs still win contention ([Decide how the builder VM keeps CPU on a shared rosequartz worker](https://github.com/UnstoppableMango/nixos/issues/575)).
 - Nix's own auto-GC (`nix.gc`, `min-free`, `max-free`) is off inside it, because the agent holds no GC roots for running tasks (see [Builder store GC](#builder-store-gc)).
 
@@ -83,16 +83,34 @@ Decided in [Choose the binary cache layout](https://github.com/UnstoppableMango/
   The attic server holds the signing key; CI pushes with a push-only token, from `main` only.
   The nightly job of every repo on Hercules pushes its checks, packages and devShell closures there, so `nix develop` on a clan machine substitutes what CI built ([nix#170](https://github.com/UnstoppableMango/nix/issues/170)).
   Paths are kept 90 days after last access, with attic's default 12-hour GC.
-- **Cachix `unstoppablemango`**, the free tier, serves jobs off the LAN (hosted runners).
-  Only `main` CI writes to it.
-  `mangopkgs` and `unmango` are merged into it and retired.
-  If 5 GB proves too small, the next step is exposing attic or backing it with R2.
-  The 5 GB is per account, shared by every cache in it, and least recently used paths go first.
-  Which repo pushes to which cache is open in [Decide which repos push to which Cachix cache](https://github.com/UnstoppableMango/nixos/issues/594).
+- **Cachix**, the free tier, serves jobs off the LAN (hosted runners); see [Cachix caches](#cachix-caches).
 - **Clan machines** substitute from attic, cache.nixos.org and nix-community, plus nixos-raspberrypi on gaea and the Pis, with `fallback = true`.
 - **Nothing serves host stores to the LAN.**
   Each x86 host pulls upstream paths itself, and the Pis get theirs from gaea through `build-host`.
   If bandwidth ever matters, the fallback is an nginx pull-through cache of upstream in the attic VM, with no new key.
+
+### Cachix caches
+
+Decided in [Decide which repos push to which Cachix cache](https://github.com/UnstoppableMango/nixos/issues/594).
+
+The free tier's 5 GB is per account or organization, shared by every cache in it, and least recently used paths go first.
+Each pool holds one category, so a collection's nixpkgs bump evicts only its own paths.
+
+| Category | Repos | Cache | Pushes from `main` |
+| --- | --- | --- | --- |
+| Collection | pkgs, pulumipkgs, kubepkgs, tfpkgs | `unmango-<repo>`, each in its own Cachix organization | Package outputs and their runtime closures, on x86_64-linux and aarch64-linux; x86_64-linux only when both together exceed about 4 GB |
+| Application | Public repos whose packages or devShells other hosted jobs use, such as tdl, nix and the Go and Pulumi tooling repos | `unstoppablemango` in the personal account; tdl uses `unmango-tdl` in the same pool | Packages and devShell closures, for each system its hosted jobs build |
+| Infrastructure | nixos, the-cluster, vcs, scm, renovate-config, charts | `unstoppablemango` | devShell closures only, never machine toplevels |
+| Private | Every private repo | None | Nothing |
+
+- Only `main` CI writes, and the Hercules agents never push to Cachix.
+- Checks and build inputs (vendor directories, nupkgs, npm dependencies, Go caches) are never pushed: build inputs are fixed-output and cheap to fetch again.
+- No paths are pinned: a dedicated pool's LRU keeps what gets used, and a pin could block GC under 5 GB.
+- Each cache has its own write token, which scm and vcs set as the repo's `CACHIX_AUTH_TOKEN` through Pulumi, from stack config.
+- A hosted job reads its own cache and `unstoppablemango`.
+  A collection's consumers don't read the collection's cache, since `follows` gives their builds other store paths.
+- `mangopkgs` and `unmango` are retired.
+- If a pool proves too small, the next step is exposing attic or backing it with R2.
 
 ## CI systems
 
@@ -149,7 +167,7 @@ Every template in `UnstoppableMango/nix` imports the module and ships a `ci.yml`
 
 - `nix-ci.yml`: the hosted jobs and the `required` gate, with switches for `darwin`, `aarch64-linux`, `linux` (private repos) and `cachix-push` (on `main` only, with a per-repo `CACHIX_AUTH_TOKEN`), plus the [`renovate-resume`](#resuming-after-a-red-main) job.
   The gate waits 60 minutes for Hercules by default, so a stuck job turns it red rather than hanging ([#575](https://github.com/UnstoppableMango/nixos/issues/575)).
-  With `cachix-push`, pushes to `main` also push each x86_64-linux devShell's `inputDerivation` closure, so hosted pull request jobs substitute the devShell.
+  With `cachix-push`, a hosted job on pushes to `main` builds the x86_64-linux packages and each x86_64-linux devShell's `inputDerivation` and pushes their closures to `cachix-cache`, so hosted pull request jobs substitute them; `cachix-packages: false` pushes the devShells only (see [Cachix caches](#cachix-caches)).
 - `renovate-fixup.yml`: see [Renovate fixup](#renovate-fixup).
 - `collection-ci.yml` and `package-updates.yml`: see [Package collections](#package-collections).
 - `ci-health.yml`: see [Observability](#observability).
@@ -160,7 +178,7 @@ A new repo starts from a template, or adds the input and module, adds `ci.yml` w
 The checklist lives in the `UnstoppableMango/nix` README.
 Private repos, repos in other accounts and repos without a flake join hosted-only with `linux: true`.
 Hosted runners bill minutes on private repos, so a private repo's gate runs on `pull_request` only, skipping docs-only changes, and nothing hosted runs on pushes to `main` except its deploys.
-A private repo never pushes to Cachix: `unstoppablemango` is public, so it calls `nix-ci.yml` with `cachix-push: false` and gets no `CACHIX_AUTH_TOKEN`.
+A private repo never pushes to Cachix: the free caches are public, so it calls `nix-ci.yml` with `cachix-push: false` and gets no `CACHIX_AUTH_TOKEN`.
 It also sets `ci.hercules.enable = false`: Hercules builds any repo its GitHub App can see, and a flake without a `herculesCI` output still gets a default job, so the option keeps the output with an empty `onPush`.
 
 ## Renovate
@@ -215,7 +233,7 @@ Waiting PRs carry no label: a red `main` already pages after 24 hours.
 
 Decided in [#514](https://github.com/UnstoppableMango/nixos/issues/514).
 
-unmango/pkgs, unmango/pulumipkgs and unmango/kubepkgs run on hosted GitHub Actions only, cached in Cachix.
+unmango/pkgs, unmango/pulumipkgs, unmango/kubepkgs and unmango/tfpkgs run on hosted GitHub Actions only, cached in Cachix.
 UnstoppableMango/nix is an application repo, not a collection.
 Consumers keep `inputs.nixpkgs.follows` on a collection and build its packages against their nixpkgs, so the collection's cache holds their builds only when both lock the same nixpkgs.
 A public consumer's builds reach attic and its Cachix cache instead; a private one's reach neither.
@@ -223,7 +241,7 @@ A public consumer's builds reach attic and its Cachix cache instead; a private o
 - `collection-ci.yml` evaluates base and head with `nix-eval-jobs` and builds only the outputs whose `.drv` changed, on x86_64-linux, aarch64-linux and aarch64-darwin, on PRs and `main`.
   The `required` gate aggregates the matrix.
   A weekly scheduled full build keeps the cache warm.
-  Only package outputs from `main` are pushed.
+  Only package outputs and their runtime closures from `main` are pushed, to the collection's own cache (see [Cachix caches](#cachix-caches)).
 - `package-updates.yml` runs each repo's own "list candidates and bump one package" script weekly, Friday after 6 PM Chicago, with a 3-day minimum release age where the upstream date is readable.
   Each package has one branch, `update/<name>`, force-pushed when a newer version appears.
   Package failures are rewritten into one pinned "package update failures" issue; a package PR that can't build gets `renovate:needs-human`; the run itself fails only when the script breaks.
@@ -272,7 +290,7 @@ Decided in [Decide how we know CI meets the Destination](https://github.com/Unst
 | ARC scale sets for Nix jobs, and `modules/arc-runner-store` | Shared kernel, and every job starts with an empty store |
 | ncps | Runners have a warm store; attic replaces it |
 | harmonia on every host | It signs whatever is in the host store, PR output included |
-| `mangopkgs` and `unmango` Cachix caches | Merged into `unstoppablemango` |
+| `mangopkgs` and `unmango` Cachix caches | Replaced by the [Cachix caches](#cachix-caches) layout |
 | The `automerge` Renovate preset and per-repo monthly schedules | Replaced by `nix-ci` |
 | Erik's PAT in collection update workflows | Replaced by the `package-updates` App |
 
@@ -325,7 +343,17 @@ Tickets for `unmango/ci` are filed in nixos until that repo exists, and the kube
 | 2 | [nix-ci.yml: lower the default Hercules wait to 60 minutes](https://github.com/unmango/ci/issues/35) |
 | 2 | [flakeModules.ci: push to attic by default, devShells included](https://github.com/UnstoppableMango/nix/issues/170) |
 | 2 | [Decide which repos push to which Cachix cache](https://github.com/UnstoppableMango/nixos/issues/594) |
-| 2 | [nix-ci.yml: push devShell closures to Cachix from main](https://github.com/unmango/ci/issues/48) |
+| 2 | [Stop the builder's Hercules agents pushing to Cachix](https://github.com/UnstoppableMango/nixos/issues/602) |
+| 2 | [Create a Cachix org per collection and file every cache's token](https://github.com/UnstoppableMango/nixos/issues/603) |
+| 2 | [collection-ci.yml: push package runtime closures to the caller's cache](https://github.com/unmango/ci/issues/50) |
+| 2 | [nix-ci.yml: push packages and devShell closures to Cachix from main](https://github.com/unmango/ci/issues/48) |
+| 2 | [scm: set each Nix repo's CACHIX_AUTH_TOKEN through Pulumi](https://github.com/unmango/scm/issues/420) |
+| 2 | [vcs: set each Nix repo's CACHIX_AUTH_TOKEN through Pulumi](https://github.com/UnstoppableMango/vcs/issues/184) |
+| 2 | [pkgs: push to this collection's own Cachix cache](https://github.com/unmango/pkgs/issues/252) |
+| 2 | [pulumipkgs: push to this collection's own Cachix cache](https://github.com/unmango/pulumipkgs/issues/144) |
+| 2 | [kubepkgs: push to this collection's own Cachix cache](https://github.com/unmango/kubepkgs/issues/90) |
+| 2 | [tfpkgs: push to the collection's own Cachix cache](https://github.com/UnstoppableMango/nixos/issues/604) |
+| 2 | [Move Hercules repos onto main-only Cachix pushes](https://github.com/UnstoppableMango/nixos/issues/605) |
 | 3 | [Run attic in a cache microVM on gaea](https://github.com/UnstoppableMango/nixos/issues/524) |
 | 4 | [Run the builder microVM on gaea with a Hercules agent per account](https://github.com/UnstoppableMango/nixos/issues/529) |
 | 4 | [Add builder store GC and move gaea's CI into the VM](https://github.com/UnstoppableMango/nixos/issues/530) |
