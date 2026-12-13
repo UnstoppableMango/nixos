@@ -158,7 +158,8 @@ in
 
     services.hercules-ci-agents = lib.genAttrs cfg.accounts (account: {
       settings = {
-        concurrentTasks = config.microvm.vcpu / 8;
+        # Either agent alone can fill max-jobs, so one busy account gets the whole VM.
+        concurrentTasks = config.microvm.vcpu / 4;
         # Off the tmpfs root.
         baseDirectory = lib.mkForce "/nix/var/lib/hercules-ci-agent-${account}";
         labels = {
