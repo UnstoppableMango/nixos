@@ -221,6 +221,17 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
+
+    # The dongle stays enumerated while the headset is off, so nothing can
+    # switch to it on power-on. A default picked in GNOME still wins.
+    wireplumber.extraConfig."90-turtle-beach-default"."monitor.alsa.rules" = [
+      {
+        matches = [
+          { "node.name" = "~alsa_(input|output)\\.usb-Turtle_Beach_Corp_Stealth_700P_Gen_3.*"; }
+        ];
+        actions.update-props."priority.session" = 3000;
+      }
+    ];
   };
 
   services.btrfs.autoScrub = {
