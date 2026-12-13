@@ -32,6 +32,8 @@ in
       );
       filter = [
         "-d ${attic.guest} -p tcp --dport ${toString attic.port} -j RETURN"
+        # `attic push` moves to the api-endpoint attic advertises, its LAN address.
+        "-d ${config.vmHost.lanAddress} -p tcp --dport ${toString attic.port} -j RETURN"
         "-d ${gatus.ip} -p tcp --dport ${gatus.port} -j RETURN"
       ]
       # Nothing else on the LAN, the host or the cluster.
