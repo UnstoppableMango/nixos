@@ -124,6 +124,10 @@ in
 
     apiserver.machines = controlPlane;
     coredns.machines = controlPlane;
+    coredns.forwardZones."thecluster.lan" = [
+      "10.0.69.201"
+      "10.0.69.202"
+    ];
     kubelet.machines = nodes;
     network.machines = nodes;
     kubeconfig.machines = nodes;
