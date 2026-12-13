@@ -166,7 +166,7 @@ Each microVM on gaea gets a tap with a `/30` from `10.0.71.0/24`, routed by gaea
 
 The LAN reaches attic at `http://10.0.69.11:8080`, which gaea forwards to `10.0.71.2:8080`.
 attic itself can only answer connections and push to Gatus on pik8s3, masqueraded as gaea.
-The builder reaches attic at `10.0.71.2:8080`, Gatus' push port, and the internet NATed as gaea, resolving through `9.9.9.9` and `1.1.1.1`.
+The builder reaches attic at `10.0.71.2:8080` and at `10.0.69.11:8080`, which `attic push` moves to, Gatus' push port, and the internet NATed as gaea, resolving through `9.9.9.9` and `1.1.1.1`.
 Every other private, shared, link-local and multicast range is dropped, so it reaches neither gaea, the clan machines, rosequartz nor the management network.
 `modules/vm-host` applies each VM's filter, and `modules/attic` and `modules/builder` hold the rules.
 
