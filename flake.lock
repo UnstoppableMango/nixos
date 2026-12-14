@@ -416,11 +416,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797192295,
-        "narHash": "sha256-nMwyCAgswRLmnx3EPIYyixbaC47O2joN0XlZKz8aniY=",
-        "rev": "4c8fe1a8afdb7e5dcf4aaced619407d85b2dc30b",
+        "lastModified": 1797242770,
+        "narHash": "sha256-hErFB/aSruWmW3qk4h9icYXGFhTxRnhmDD3Qlx3a9eg=",
+        "rev": "666e196f774ddfa650ecdde69b0cb66adc4969e8",
         "type": "tarball",
-        "url": "https://git.clan.lol/api/v1/repos/clan/clan-core/archive/4c8fe1a8afdb7e5dcf4aaced619407d85b2dc30b.tar.gz"
+        "url": "https://git.clan.lol/api/v1/repos/clan/clan-core/archive/666e196f774ddfa650ecdde69b0cb66adc4969e8.tar.gz"
       },
       "original": {
         "type": "tarball",
