@@ -18,6 +18,15 @@ in
   ++ map (import ../service/hercules-ci-agent/vars.nix) accounts;
 
   config = {
+    # The VM's closure carries the agent, so gaea must take the same upstream
+    # build the VM substitutes rather than building its own.
+    nix.settings = {
+      extra-substituters = [ "https://hercules-ci.cachix.org" ];
+      extra-trusted-public-keys = [
+        "hercules-ci.cachix.org-1:ZZeDl9Va+xe9j+KqdzoBZMFJHVQ42Uu/c/1/KMC5Lw0="
+      ];
+    };
+
     vmHost.vms.builder = {
       inherit (net) tap host prefixLength;
       secrets = {
