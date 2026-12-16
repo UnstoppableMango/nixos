@@ -122,7 +122,27 @@ in
       useDHCP = false;
       enableIPv6 = false;
       firewall.allowedTCPPorts = [ net.port ];
+      # SSH only from the host: `ssh -J root@gaea root@<guest>`.
+      firewall.extraCommands = "iptables -A nixos-fw -p tcp -s ${net.host} --dport 22 -j nixos-fw-accept";
     };
+
+    services.openssh = {
+      enable = true;
+      openFirewall = false;
+      settings.PasswordAuthentication = false;
+      # On the volume, so the host key survives a reboot.
+      hostKeys = [
+        {
+          path = "/var/lib/ssh/ssh_host_ed25519_key";
+          type = "ed25519";
+        }
+      ];
+    };
+    users.users.root.openssh.authorizedKeys.keys = builtins.attrValues (import ../../clan/ssh-keys.nix);
+    environment.systemPackages = [
+      pkgs.strace
+      pkgs.sqlite
+    ];
     systemd.network.networks."10-tap" = {
       matchConfig.MACAddress = net.mac;
       address = [ "${net.guest}/${toString net.prefixLength}" ];
