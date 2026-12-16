@@ -72,6 +72,7 @@ let
       ip = "10.0.69.16";
       # The RTX 2080 Ti, through modules/gpu-worker.
       nodeLabels."nvidia.com/gpu.present" = "true";
+      nodeLabels."nvidia.com/device-plugin.config" = "time-sliced";
     };
 
     zeus = {
