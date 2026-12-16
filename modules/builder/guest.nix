@@ -58,6 +58,9 @@ in
       vcpu = 32;
       mem = 64 * 1024;
       writableStoreOverlay = "/nix/.rw-store";
+      # Registering the closure at boot would record the host's hashes for paths
+      # the overlay serves from the VM's own, possibly different, copies.
+      registerClosure = false;
       interfaces = [
         {
           type = "tap";
@@ -155,35 +158,6 @@ in
       };
       script = "nix-store --verify --repair";
     };
-
-    # microvm.nix registers the closure at every boot with the host's hashes. A
-    # closure path the VM fetched into its writable layer earlier is served from
-    # that copy, so it keeps that copy's registration.
-    boot.postBootCommands =
-      let
-        nix-store = "${config.nix.package.out}/bin/nix-store";
-        kept = "/run/kept-registration";
-      in
-      lib.mkMerge [
-        (lib.mkBefore ''
-          if [[ "$(cat /proc/cmdline)" =~ regInfo=([^ ]*) ]]; then
-            while read -r path; do
-              if [[ -e ${config.microvm.writableStoreOverlay}/store/''${path#/nix/store/} ]] &&
-                ${nix-store} --check-validity "$path" 2>/dev/null; then
-                echo "$path"
-              fi
-            done < "''${BASH_REMATCH[1]%/*}/store-paths" > ${kept}.paths
-            if [[ -s ${kept}.paths ]]; then
-              ${nix-store} --dump-db $(< ${kept}.paths) > ${kept}
-            fi
-          fi
-        '')
-        (lib.mkAfter ''
-          if [[ -s ${kept} ]]; then
-            ${nix-store} --load-db < ${kept}
-          fi
-        '')
-      ];
 
     services.hercules-ci-agents = lib.genAttrs cfg.accounts (account: {
       settings = {
