@@ -147,7 +147,6 @@ in
   # A workstation keeps the manual the server defaults drop.
   documentation.doc.enable = true;
 
-  time.timeZone = "America/Chicago";
   i18n.defaultLocale = "en_US.UTF-8";
 
   i18n.extraLocaleSettings = {

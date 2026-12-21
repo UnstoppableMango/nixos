@@ -29,7 +29,10 @@
               environment.systemPackages = [ pkgs.smartmontools ];
             }
           )
-          { diskPush.url = settings.uptimeUrl; }
+          {
+            diskPush.url = settings.uptimeUrl;
+            time.timeZone = "America/Chicago";
+          }
         ];
       };
   };
