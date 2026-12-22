@@ -111,7 +111,23 @@ in
         "9.9.9.9"
         "1.1.1.1"
       ];
+      # SSH only from the host: `ssh -J root@gaea root@${net.guest}`.
+      firewall.extraCommands = "iptables -A nixos-fw -p tcp -s ${net.host} --dport 22 -j nixos-fw-accept";
     };
+
+    services.openssh = {
+      enable = true;
+      openFirewall = false;
+      settings.PasswordAuthentication = false;
+      # Under /nix, the only persistent volume, so the host key survives a reboot.
+      hostKeys = [
+        {
+          path = "/nix/var/lib/ssh/ssh_host_ed25519_key";
+          type = "ed25519";
+        }
+      ];
+    };
+    users.users.root.openssh.authorizedKeys.keys = builtins.attrValues (import ../../clan/ssh-keys.nix);
     systemd.network.networks."10-tap" = {
       matchConfig.MACAddress = net.mac;
       address = [ "${net.guest}/${toString net.prefixLength}" ];
