@@ -26,6 +26,13 @@
   # Legacy BIOS only: the firmware's UEFI path crashes on a fallback BOOTX64.EFI.
   boot.loader.grub.enable = true;
 
+  # The kernel leaves VT-d off unless asked. Passthrough mode keeps host DMA
+  # off the IOMMU, so only devices given to a VM pay for translation.
+  boot.kernelParams = [
+    "intel_iommu=on"
+    "iommu=pt"
+  ];
+
   # https://nixos.wiki/wiki/Power_Management#systemd_sleep
   systemd.sleep.settings.Sleep = {
     AllowSuspend = "no";
