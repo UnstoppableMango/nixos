@@ -197,6 +197,28 @@ in
     # `coredns.nodeNames` stays unset: the image reaches a node only through its
     # kubelet's pre-start seeding, so other nodes must run the same generation.
     kubelet.extraModules = [
+      # attic serves a pause image built from an empty config, which kubelet-pre-start
+      # cannot import. A label moves the image to a fresh store path.
+      # TODO: drop once that build is purged from attic.
+      {
+        nixpkgs.overlays = [
+          (_: prev: {
+            dockerTools = prev.dockerTools // {
+              buildImage =
+                args:
+                prev.dockerTools.buildImage (
+                  args
+                  // prev.lib.optionalAttrs (args.name == "pause") {
+                    config = args.config // {
+                      Labels."io.thecluster.rebuild" = "1";
+                    };
+                  }
+                );
+            };
+          })
+        ];
+      }
+
       # radosgw never raises its 1024 soft nofile limit and stops accepting under
       # an ncps burst. TODO: drop once cairn sets it (UnstoppableMango/cairn#93).
       { systemd.services.containerd.serviceConfig.LimitNOFILE = 1048576; }
