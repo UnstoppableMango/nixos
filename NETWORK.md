@@ -54,7 +54,7 @@ flowchart TB
   U24 --> AP
   U24 --> CP
   U24 --> ETCD
-  U24 --> AGREUS
+  GS108 --> AGREUS
   GS108 --> HADES1
   GS108 --> HADES2
   GS724 --> ZEUS
@@ -101,7 +101,7 @@ The rosequartz service CIDR is `10.0.0.0/24` and the pod CIDR is `10.1.0.0/16`, 
 | pik8s7 | `10.0.69.107` | 20 | UniFi 24p | Unverified | rosequartz control plane |
 | pik8s8 | `10.0.69.108` | 20 | UniFi 24p | Unverified | rosequartz control plane |
 | pik8s9 | `10.0.69.109` | 20 | UniFi 24p | Unverified | rosequartz control plane |
-| agreus | `10.0.69.187` | 20 | UniFi 24p | `9` | rosequartz worker |
+| agreus | `10.0.69.187` | 20 | GS108T | `4` | rosequartz worker |
 | pollux | `10.0.69.14` | 20 | GS724Tv4 | `g7` | rosequartz worker |
 | castor (`eno1`) | `10.0.69.13` | 20 | GS724Tv4 | `g5` | rosequartz worker |
 | castor (`enp2s0`) | DHCP | 1 | GS724Tv4 | `g11` | Second NIC, unused by any config |
@@ -129,8 +129,8 @@ NetworkManager leaves both wired interfaces unmanaged and handles only `wlp5s0`.
 
 | Switch | Uplink | Carries | Downstream |
 | --- | --- | --- | --- |
-| UniFi 24p | pfSense, trunk | VLAN 1 + 20 | GS108T trunk, GS724Tv4 trunk, UniFi APs, pik8s1-9, agreus |
-| GS108T | UniFi 24p, trunk | VLAN 1 + 20 | hades `enp6s0` on VLAN 1, hades `enp7s0` on VLAN 20 |
+| UniFi 24p | pfSense, trunk | VLAN 1 + 20 | GS108T trunk, GS724Tv4 trunk, UniFi APs, pik8s1-9 |
+| GS108T | UniFi 24p, trunk | VLAN 1 + 20 | hades `enp6s0` on VLAN 1, hades `enp7s0` and agreus on VLAN 20 |
 | GS724Tv4 | UniFi 24p on `g19`, trunk | VLAN 1 + 20 | zeus `g18`, gaea `g1`, apollo `g10`, pollux `g7`, and castor `g5` on VLAN 20 access ports |
 
 Both Netgear switches answer SNMP v2c on community `public`: GS724Tv4 at `192.168.1.6`, GS108T at `192.168.1.5`.
