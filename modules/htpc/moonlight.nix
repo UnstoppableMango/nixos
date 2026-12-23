@@ -58,7 +58,7 @@ let
     joystick(False)
     xbmc.executebuiltin("InhibitIdleShutdown(true)")
     try:
-        subprocess.run(["${pkgs.moonlight-qt}/bin/moonlight", "stream", "${host}", "Steam Big Picture", "--1080", "--fps", "60", "--bitrate", "40000"])
+        subprocess.run(["${pkgs.moonlight-qt}/bin/moonlight", "stream", "${host}", "Steam Big Picture", "--quit-after", "--1080", "--fps", "60", "--bitrate", "40000"])
     finally:
         randr("--output", output["name"], "--mode", f"{mode['width']}x{mode['height']}@{mode['refresh']}Hz")
         xbmc.executebuiltin("InhibitIdleShutdown(false)")

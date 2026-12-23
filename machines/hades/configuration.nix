@@ -382,6 +382,8 @@ in
   services.sunshine = {
     enable = true;
     capSysAdmin = true;
+    # The 27" Dell, which the Steam app makes primary.
+    settings.output_name = "HDMI-A-1";
     applications.apps = [
       {
         name = "Desktop";
@@ -393,7 +395,8 @@ in
         detached = [ "setsid steam steam://open/bigpicture" ];
         # Big Picture opens on the primary monitor, so HDMI-1, the one Sunshine
         # captures, is primary while a stream runs. A temporary layout, which
-        # mutter drops at the next login.
+        # mutter drops at the next login. Undo runs only when the app quits, so
+        # agreus' add-on streams with --quit-after.
         prep-cmd = [
           {
             do = monitorLayout "HDMI-1";
