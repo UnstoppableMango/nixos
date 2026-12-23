@@ -432,6 +432,8 @@ in
   # The system half of dotfiles' modules/yubikey.
   services.pcscd.enable = true;
   services.udev.packages = [ pkgs.yubikey-personalization ];
+  # A desktop notification whenever the key waits for a touch (FIDO2, GPG).
+  programs.yubikey-touch-detector.enable = true;
 
   services.lldpd.enable = true;
 
