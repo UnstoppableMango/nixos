@@ -5,6 +5,9 @@
 let
   # hades' VLAN 20 address, on agreus' own subnet.
   host = "10.0.69.69";
+  # agreus' HDMI 1.4 port gives 4K only at 30 Hz, and frame rate matters more in
+  # games. Back to 4K once a DisplayPort to HDMI 2.0 adapter drives the TV.
+  streamMode = "1920x1080@60Hz";
   namespace = "script.moonlight.hades";
 
   addonXml = ''
@@ -39,13 +42,25 @@ let
         }))
 
 
+    def randr(*args):
+        return subprocess.run(["${pkgs.wlr-randr}/bin/wlr-randr", *args], capture_output=True, text=True)
+
+
+    # cage keeps one mode for every window, so the stream gets Kodi's unless
+    # the output is switched for it.
+    output = next(o for o in json.loads(randr("--json").stdout) if o["enabled"])
+    mode = next(m for m in output["modes"] if m["current"])
+    randr("--output", output["name"], "--mode", "${streamMode}")
+
+
     # Kodi would otherwise read the controller too, and quit after 30 minutes
     # without input of its own, which takes cage and Moonlight down with it.
     joystick(False)
     xbmc.executebuiltin("InhibitIdleShutdown(true)")
     try:
-        subprocess.run(["${pkgs.moonlight-qt}/bin/moonlight", "stream", "${host}", "Steam Big Picture"])
+        subprocess.run(["${pkgs.moonlight-qt}/bin/moonlight", "stream", "${host}", "Steam Big Picture", "--1080", "--fps", "60", "--bitrate", "40000"])
     finally:
+        randr("--output", output["name"], "--mode", f"{mode['width']}x{mode['height']}@{mode['refresh']}Hz")
         xbmc.executebuiltin("InhibitIdleShutdown(false)")
         joystick(True)
   '';
