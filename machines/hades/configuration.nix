@@ -1,6 +1,25 @@
 { pkgs, ... }:
 let
   primaryUser = "erik";
+
+  # hades' monitors as GNOME lays them out, with `primary` marked primary.
+  monitorLayout =
+    primary:
+    let
+      monitor =
+        connector: mode: x: y:
+        "-L ${
+          pkgs.lib.optionalString (connector == primary) "-p"
+        } -M ${connector} -m ${mode} -x ${toString x} -y ${toString y}";
+    in
+    toString (
+      pkgs.writeShellScript "monitors-${primary}" ''
+        exec ${pkgs.lib.getExe pkgs.gnome-monitor-config} set \
+          ${monitor "HDMI-1" "1920x1080@60.000" 2685 0} \
+          ${monitor "DP-1" "1920x1080@60.000" 0 1080} \
+          ${monitor "DP-3" "3440x1440@120.000" 1920 1080}
+      ''
+    );
 in
 {
   nix.settings = {
@@ -363,6 +382,30 @@ in
   services.sunshine = {
     enable = true;
     capSysAdmin = true;
+    applications.apps = [
+      {
+        name = "Desktop";
+        image-path = "desktop.png";
+      }
+      {
+        name = "Steam Big Picture";
+        image-path = "steam.png";
+        detached = [ "setsid steam steam://open/bigpicture" ];
+        # Big Picture opens on the primary monitor, so HDMI-1, the one Sunshine
+        # captures, is primary while a stream runs. A temporary layout, which
+        # mutter drops at the next login.
+        prep-cmd = [
+          {
+            do = monitorLayout "HDMI-1";
+            undo = monitorLayout "DP-3";
+          }
+          {
+            do = "";
+            undo = "setsid steam steam://close/bigpicture";
+          }
+        ];
+      }
+    ];
   };
 
   environment.systemPackages = with pkgs; [
