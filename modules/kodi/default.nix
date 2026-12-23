@@ -85,11 +85,21 @@ in
       type = lib.types.package;
       readOnly = true;
       # The copy in Kodi's repository fails to import against urllib3 2.x.
-      default = pkgs.kodi-wayland.withPackages (p: [
-        p.jellyfin
-        p.joystick
-        p.plex-for-kodi
-      ]);
+      default = pkgs.kodi-wayland.withPackages (
+        p:
+        [
+          p.jellyfin
+          p.joystick
+          p.plex-for-kodi
+        ]
+        ++ cfg.extraAddons p
+      );
+    };
+
+    extraAddons = lib.mkOption {
+      type = lib.types.functionTo (lib.types.listOf lib.types.package);
+      default = _: [ ];
+      description = "More add-ons for `package`, picked from the kodiPackages set it is given.";
     };
 
     settings = lib.mkOption {

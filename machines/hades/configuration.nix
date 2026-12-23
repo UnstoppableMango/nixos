@@ -359,6 +359,12 @@ in
   programs.firefox.enable = false; # Only blue fox
   programs.steam.enable = true;
 
+  # Streams games to agreus' Moonlight (modules/htpc). KMS capture needs CAP_SYS_ADMIN.
+  services.sunshine = {
+    enable = true;
+    capSysAdmin = true;
+  };
+
   environment.systemPackages = with pkgs; [
     archipelago
     gcc

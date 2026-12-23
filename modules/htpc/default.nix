@@ -8,7 +8,10 @@
   ...
 }:
 {
-  imports = [ ../kodi ];
+  imports = [
+    ../kodi
+    ./moonlight.nix
+  ];
 
   kodi = {
     user = "kodi";
