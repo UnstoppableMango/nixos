@@ -25,8 +25,10 @@
     # default user of many images. NixOS never changes an existing uid, so a change
     # needs `usermod -u` with Kodi stopped.
     uid = 2000;
+    # dialout reaches the Pulse-Eight CEC adapter, a USB modem at /dev/ttyACM*.
     extraGroups = [
       "audio"
+      "dialout"
       "input"
       "render"
       "video"
