@@ -387,12 +387,12 @@ in
     settings.application = [
       {
         title = "Steam Big Picture";
+        # No -steamos3: it needs Moonshine's steam_integration, which 0.15 lacks,
+        # and without it Big Picture stays blank and ignores the controller.
         command = [
           "/run/current-system/sw/bin/steam"
-          "-steamos3"
           "steam://open/bigpicture"
         ];
-        steam_integration = true;
         pre_command = [ [ (lib.getExe closeDesktopSteam) ] ];
       }
     ];
