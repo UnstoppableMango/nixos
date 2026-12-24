@@ -99,6 +99,12 @@
       inputs.flake-parts.follows = "flake-parts";
     };
 
+    # Only its lib, for the gaming VM's domain XML.
+    nixvirt = {
+      url = "git+https://github.com/AshleyYakeley/NixVirt?ref=refs/tags/v0.6.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     microvm = {
       url = "github:microvm-nix/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -150,6 +156,9 @@
         imports = [ (import ./clan.nix { inherit inputs; }) ];
         specialArgs = { inherit inputs; };
       };
+
+      # Also imported outside this clan, by a machine that only takes the module.
+      flake.nixosModules.gaming-vm = import ./modules/gaming-vm { inherit (inputs) nixvirt; };
 
       cairn.clusters.rosequartz = import ./clan/rosequartz-cluster.nix;
 
@@ -203,6 +212,26 @@
                   _: machine: machine.config.nixpkgs.hostPlatform.system == system
                 ) inputs.self.nixosConfigurations
               );
+
+          # The gaming VM's only machine outside this clan is somebody else's, so it is built here.
+          checks = lib.optionalAttrs (system == "x86_64-linux") {
+            gaming-vm =
+              (inputs.nixpkgs.lib.nixosSystem {
+                modules = [
+                  inputs.self.nixosModules.gaming-vm
+                  ./modules/gaming-vm/example.nix
+                  {
+                    nixpkgs.hostPlatform = system;
+                    fileSystems."/" = {
+                      device = "/dev/disk/by-label/nixos";
+                      fsType = "ext4";
+                    };
+                    boot.loader.grub.device = "nodev";
+                    system.stateVersion = "26.05";
+                  }
+                ];
+              }).config.system.build.toplevel;
+          };
 
           devShells = {
             inherit (inputs'.dotfiles.devShells) default;

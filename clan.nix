@@ -195,6 +195,7 @@ in
         nixos-hardware.nixosModules.common-pc-ssd
         # erik's home is a standalone Home Manager install, so only the overlay is taken.
         { nixpkgs.overlays = [ dotfiles.overlays.default ]; }
+        self.nixosModules.gaming-vm
         ./machines/hades/configuration.nix
       ];
     };
