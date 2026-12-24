@@ -139,11 +139,14 @@ in
       # is a static file in UnstoppableMango/pki: copy `kubectl get --raw
       # /openid/v1/jwks` over oidc/rosequartz/openid/v1/jwks on a key change.
       #
-      # Only the first --service-account-issuer signs. Every apiserver must accept
-      # the public issuer before any signs with it, so a later change makes it
-      # serviceAccountIssuer and keeps the old one in extraOpts.
+      # Only the first --service-account-issuer signs. Every apiserver accepted
+      # the public issuer before it became the signer, and the old one stays
+      # accepted so tokens minted before the switch stay valid.
       {
-        services.kubernetes.apiserver.extraOpts = "--service-account-issuer=https://unmangocrl.blob.core.windows.net/oidc/rosequartz";
+        services.kubernetes.apiserver = {
+          serviceAccountIssuer = "https://unmangocrl.blob.core.windows.net/oidc/rosequartz";
+          extraOpts = "--service-account-issuer=https://kubernetes.default.svc";
+        };
       }
 
       # Bounded, the apiserver dies instead of the machine and its etcd member.
