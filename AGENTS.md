@@ -77,7 +77,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     Every `*.thecluster.lan` cert chains to it through UnMango Private CA 01.
     `thecluster-lan-nginx-ca.pem` is the pre-ceremony CA, trusted on every machine alongside it until the-cluster's gateway serves the new chain.
   - `gaming-vm/` - A Windows gaming VM (`gamingVm.*`), exported as `nixosModules.gaming-vm` for a coworker's machine outside the clan, which the `gaming-vm` check builds from `example.nix`.
-    The guest GPU is bound to vfio-pci at boot, since RDNA3 cards often need a cold boot after a reset; hades has the module but leaves it off until its second GPU is in.
+    The guest GPU is bound to vfio-pci at boot, since RDNA3 cards often need a cold boot after a reset; no clan machine imports it yet.
     The picture comes through Looking Glass B8-rc1 over KVMFR; nixpkgs has B7, which B8 cannot talk to, so the Windows side needs the B8-rc1 IDD.
     The domain is NixVirt XML loaded with `virsh define`, because NixVirt's module deletes every domain it was not given.
     Vanguard (Valorant) refuses VMs, and hiding the hypervisor from it is out of scope.

@@ -194,26 +194,6 @@ in
   virtualisation.libvirtd.enable = true;
   virtualisation.spiceUSBRedirection.enable = true;
 
-  # Enabled once the guest GPU is in, with its vfioIds and devices.
-  gamingVm = {
-    # The second CCD: cores 6-11 and their siblings 18-23.
-    cpus = [
-      6
-      18
-      7
-      19
-      8
-      20
-      9
-      21
-      10
-      22
-      11
-      23
-    ];
-    disk = { };
-  };
-
   services.xserver.enable = true;
   services.xserver.videoDrivers = [ "amdgpu" ];
 
