@@ -88,7 +88,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     It imports `kodi/` for the `kodi` account and adds only what is particular to agreus.
     Kodi quits itself after 30 idle minutes in its menus (a `kodi.settings` value) and systemd restarts it fresh; a 04:00 restart covers playback left paused, which that timer ignores, and is also when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
     Capped in kodi's user slice (`user-2000.slice`, named after its pinned uid) and not reserved from the kubelet, so the scheduler counts the memory Kodi has not grown into as free.
-    Its "Steam on hades" add-on (`moonlight.nix`, under Games and Programs) streams Steam Big Picture from hades' Sunshine with Moonlight, which cage shows over Kodi until the stream ends; Moonlight is paired once by hand, since Sunshine keeps paired clients as state.
+    Its "Steam on hades" add-on (`moonlight.nix`, under Games and Programs) streams Steam Big Picture from hades' Moonshine with Moonlight, which cage shows over Kodi until the stream ends; Moonlight is paired once by hand, since Moonshine keeps paired clients as state.
     Audio goes to the TV over HDMI, which shares a card with the analog jack; a WirePlumber rule prefers the `output:hdmi-stereo` profile so the card moves to it whenever the TV comes on, since it boots onto analog while the TV is off.
   - `kodi/` - The Kodi setup shared by every machine that runs it, for the existing account in `kodi.user`.
     It owns the Kodi package with its add-ons (`kodi.package`), the copyparty sources, the web server and its firewall ports, and the 04:10 library rescan; it does not start Kodi.

@@ -1,6 +1,25 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
   primaryUser = "erik";
+
+  # Steam runs one instance per user, so a desktop Steam would take the stream's
+  # Big Picture. -shutdown is the clean exit of Steam's own menu; a game it is
+  # running closes with it. Failing here stops the stream from starting.
+  closeDesktopSteam = pkgs.writeShellApplication {
+    name = "close-desktop-steam";
+    runtimeInputs = [ pkgs.procps ];
+    text = ''
+      running() { pgrep -u "$(id -u)" -x steam >/dev/null; }
+      running || exit 0
+      /run/current-system/sw/bin/steam -shutdown
+      for _ in $(seq 60); do
+        running || exit 0
+        sleep 1
+      done
+      echo "desktop Steam did not exit within 60 seconds" >&2
+      exit 1
+    '';
+  };
 in
 {
   nix.settings = {
@@ -359,10 +378,24 @@ in
   programs.firefox.enable = false; # Only blue fox
   programs.steam.enable = true;
 
-  # Streams games to agreus' Moonlight (modules/htpc). KMS capture needs CAP_SYS_ADMIN.
-  services.sunshine = {
+  # Streams games to agreus' Moonlight (modules/htpc). Each stream runs in its own
+  # headless compositor, so the desktop's monitors are left alone.
+  services.moonshine = {
     enable = true;
-    capSysAdmin = true;
+    user = primaryUser;
+    # The title is the app agreus' add-on asks for.
+    settings.application = [
+      {
+        title = "Steam Big Picture";
+        command = [
+          "/run/current-system/sw/bin/steam"
+          "-steamos3"
+          "steam://open/bigpicture"
+        ];
+        steam_integration = true;
+        pre_command = [ [ (lib.getExe closeDesktopSteam) ] ];
+      }
+    ];
   };
 
   environment.systemPackages = with pkgs; [

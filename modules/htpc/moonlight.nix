@@ -1,5 +1,5 @@
 # A Kodi add-on, under Games and Programs, that streams Steam Big Picture from
-# hades' Sunshine with Moonlight. cage shows Moonlight over Kodi and Kodi returns
+# hades' Moonshine with Moonlight. cage shows Moonlight over Kodi and Kodi returns
 # when the stream ends.
 { pkgs, ... }:
 let
