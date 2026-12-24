@@ -76,6 +76,11 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `pki/` - Trusts the UnMango Root CA G2 from [pki](https://github.com/UnstoppableMango/pki) system-wide; `ca.pem` is a copy of that repo's `certs/ca.pem`.
     Every `*.thecluster.lan` cert chains to it through UnMango Private CA 01.
     `thecluster-lan-nginx-ca.pem` is the pre-ceremony CA, trusted on every machine alongside it until the-cluster's gateway serves the new chain.
+  - `gaming-vm/` - A Windows gaming VM (`gamingVm.*`), exported as `nixosModules.gaming-vm` for a coworker's machine outside the clan, which the `gaming-vm` check builds from `example.nix`.
+    The guest GPU is bound to vfio-pci at boot, since RDNA3 cards often need a cold boot after a reset; no clan machine imports it yet.
+    The picture comes through Looking Glass B8-rc1 over KVMFR; nixpkgs has B7, which B8 cannot talk to, so the Windows side needs the B8-rc1 IDD.
+    The domain is NixVirt XML loaded with `virsh define`, because NixVirt's module deletes every domain it was not given.
+    Vanguard (Valorant) refuses VMs, and hiding the hypervisor from it is out of scope.
   - `gpu-worker/` - An NVIDIA GPU for rosequartz pods (apollo, vrk8s1): the driver with persistenced, the container toolkit's CDI devices, and the `nvidia` containerd handler behind the-cluster's RuntimeClass.
     It defaults to the open kernel module, which needs Turing or newer, so apollo's Pascal card overrides it to the proprietary 580 branch.
   - `ceph-cluster-network/` - Ceph's cluster network on the SFP+ aggregator (`cephClusterNetwork.*`): a macvlan shim holding the host's `10.0.70.0/24` address, and multus as the host CNI plugin wrapping flannel, so Rook's OSD pods get a macvlan interface from the host's `host-local` range.
@@ -160,6 +165,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 - `dotfiles` - Personal dotfiles flake; hades takes its `overlays.default`.
 - `hercules-ci-agent` - Provides `nixosModules.multi-agent-service`, which `clan.nix` imports into the builder VM on gaea to run one agent per Hercules CI account.
   Its nixpkgs is not followed, so the agent package matches what upstream caches.
+- `nixvirt` - NixVirt, only its `lib`, to write the gaming VM's libvirt domain XML.
 - `microvm` - microvm.nix, for the VMs on gaea (`modules/attic`).
   Its `spectrum` input is only for the graphics hypervisor, so nothing fetches it.
 - `hosts` - Machine inventory (name, ip, arch, role) shared with dotfiles, which follows this input
