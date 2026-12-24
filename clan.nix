@@ -263,6 +263,8 @@ in
             gc.heartbeat = "2h";
           };
           attic.disk = { };
+          # The monitor pushes every 5m and skips a down tunnel, so three misses page.
+          vpn.qbittorrent.heartbeat = "15m";
         };
       };
   };
