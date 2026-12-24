@@ -1,6 +1,25 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
   primaryUser = "erik";
+
+  # Steam runs one instance per user, so a desktop Steam would take the stream's
+  # Big Picture. -shutdown is the clean exit of Steam's own menu; a game it is
+  # running closes with it. Failing here stops the stream from starting.
+  closeDesktopSteam = pkgs.writeShellApplication {
+    name = "close-desktop-steam";
+    runtimeInputs = [ pkgs.procps ];
+    text = ''
+      running() { pgrep -u "$(id -u)" -x steam >/dev/null; }
+      running || exit 0
+      /run/current-system/sw/bin/steam -shutdown
+      for _ in $(seq 60); do
+        running || exit 0
+        sleep 1
+      done
+      echo "desktop Steam did not exit within 60 seconds" >&2
+      exit 1
+    '';
+  };
 in
 {
   nix.settings = {
@@ -374,6 +393,7 @@ in
           "steam://open/bigpicture"
         ];
         steam_integration = true;
+        pre_command = [ [ (lib.getExe closeDesktopSteam) ] ];
       }
     ];
   };
