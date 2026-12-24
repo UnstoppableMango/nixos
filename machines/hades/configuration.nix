@@ -359,10 +359,23 @@ in
   programs.firefox.enable = false; # Only blue fox
   programs.steam.enable = true;
 
-  # Streams games to agreus' Moonlight (modules/htpc). KMS capture needs CAP_SYS_ADMIN.
-  services.sunshine = {
+  # Streams games to agreus' Moonlight (modules/htpc). Each stream runs in its own
+  # headless compositor, so the desktop's monitors are left alone.
+  services.moonshine = {
     enable = true;
-    capSysAdmin = true;
+    user = primaryUser;
+    # The title is the app agreus' add-on asks for.
+    settings.application = [
+      {
+        title = "Steam Big Picture";
+        command = [
+          "/run/current-system/sw/bin/steam"
+          "-steamos3"
+          "steam://open/bigpicture"
+        ];
+        steam_integration = true;
+      }
+    ];
   };
 
   environment.systemPackages = with pkgs; [
