@@ -74,8 +74,13 @@ in
     systemd.services."microvm@builder".serviceConfig = {
       # The VM reports ready once booted, which waits on `nix-store --verify --repair`.
       TimeoutStartSec = 30 * 60;
-      CPUWeight = 50;
+      Slice = "builder.slice";
       IOWeight = 50;
     };
+
+    # CI builds, emulated aarch64 ones included, must not starve the pods or the
+    # other VMs, so the VM gets only idle CPU. A unit's weight counts only against
+    # its siblings, so the slice sits at the top, beside kubepods.slice.
+    systemd.slices.builder.sliceConfig.CPUWeight = "idle";
   };
 }
