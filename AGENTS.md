@@ -126,6 +126,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     It pushes agent liveness to `builder_agents` and free space on `/nix` to `builder_disk`.
     An hourly `builder-gc` stops both agents below 15% free on `/nix`, collects until 35% is free with nothing rooted, starts them again, and pushes to `builder_gc`, failing when it falls short.
     No host runs a Hercules agent outside it; gaea keeps the agents' vars and hands them to the VM.
+    On gaea the VM gets only idle CPU, from its own top-level `builder.slice`.
     On the host, nix-daemon is capped, and the kubelet reserves its ceiling and the VMs' memory, since gaea has no swap.
   - `vm-host/` - What gaea does for each microVM: a tap with its `/30`, the logical volume's ownership, a mangle filter on what the VM may open (`vmHost.vms.<name>.filter`), and its secrets, which cloud-hypervisor cannot take as credentials, built into an erofs image attached as a read-only disk.
   - `pihole/` - Pi-hole on pik8s1, pik8s2 and pik8s6, outside rosequartz, so the LAN keeps a filtering resolver while the cluster is down.
