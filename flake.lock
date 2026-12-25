@@ -313,6 +313,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
+        "nixpkgs-stable": "nixpkgs-stable",
         "systems": [
           "systems"
         ],
@@ -321,11 +322,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797124006,
-        "narHash": "sha256-56JAc0ES4dqhtqgNyANljIA31j0SPmszlhrwHdFxU90=",
+        "lastModified": 1798127405,
+        "narHash": "sha256-Z6DmcMQzizZwRjMoBadDMRT1CpDiuFCpX8WgwBkJQkY=",
         "owner": "UnstoppableMango",
         "repo": "cairn",
-        "rev": "8ce7aa43268f0219b70d9c50854fb822014045ef",
+        "rev": "68431215d4d42ab3ce9834f83e718138e328714c",
         "type": "github"
       },
       "original": {
@@ -2596,6 +2597,22 @@
     },
     "nixpkgs-stable": {
       "locked": {
+        "lastModified": 1797808816,
+        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-stable_2": {
+      "locked": {
         "lastModified": 1782847189,
         "narHash": "sha256-twXPFqFsrrY5r28Zh7Homgcp2gUMBgQ6WDS98Q/3xFI=",
         "owner": "nixos",
@@ -3038,7 +3055,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_6",
-        "nixpkgs-stable": "nixpkgs-stable",
+        "nixpkgs-stable": "nixpkgs-stable_2",
         "nixvim": "nixvim",
         "nixvirt": "nixvirt",
         "sops-nix": "sops-nix",
