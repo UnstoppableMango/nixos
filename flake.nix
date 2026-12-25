@@ -7,6 +7,8 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
     nixpkgs-stable.url = "github:nixos/nixpkgs?ref=nixos-25.11";
+    # Reaches machines only as `pkgs.unstable`, through modules/unstable.
+    nixpkgs-unstable.url = "github:nixos/nixpkgs?ref=nixos-unstable";
     systems.url = "github:UnstoppableMango/nix-systems";
     nixos-hardware.url = "github:nixos/nixos-hardware?ref=master";
     # Not following nixpkgs, so the Pi kernel comes prebuilt from its cache.

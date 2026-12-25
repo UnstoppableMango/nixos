@@ -27,7 +27,7 @@ Each machine's NixOS config lives under `machines/<name>/configuration.nix`.
 
 Plain NixOS modules live under `modules/` and are composed into machine configs via direct `imports`.
 Clan service modules (role-based, multi-machine) live under `modules/service/` and are registered as clan inventory modules in `clan.nix`.
-Modules every machine needs (`modules/disk-push`, `modules/dns`, `modules/gc`, `modules/nix`, `modules/pki`) are not imported per machine: the `base` instance in `clan.nix` attaches them to every inventory member through its `tags.all` role, the same way the `clan-cache` instance attaches `modules/cache`.
+Modules every machine needs (`modules/disk-push`, `modules/dns`, `modules/gc`, `modules/nix`, `modules/pki`, `modules/unstable`) are not imported per machine: the `base` instance in `clan.nix` attaches them to every inventory member through its `tags.all` role, the same way the `clan-cache` instance attaches `modules/cache`.
 
 The `rosequartz` Kubernetes cluster (control plane and workers listed in `clan/rosequartz-cluster.nix`) is **not** defined in this repo.
 It runs on [cairn](https://github.com/UnstoppableMango/cairn), a library flake that registers one clan service per cluster component (`@UnstoppableMango/{pki,etcd,apiserver,kubelet,loadbalancer,network,kubeconfig,inoculant,coredns,flux}`).
@@ -161,6 +161,8 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 ### Key Flake Inputs
 
 - `nixpkgs` (nixos-unstable) / `nixpkgs-stable` (nixos-25.11, followed by `clan-core`) - Package sets
+- `nixpkgs-unstable` (nixos-unstable) - Reaches a machine only as `pkgs.unstable.<name>`, through the overlay in `modules/unstable`, which the `base` instance attaches.
+  Each use carries a comment saying why the machine's own nixpkgs won't do, and no top-level name is ever replaced with an unstable one.
 - `flake-parts` - Modular flake framework
 - `home-manager` - Not imported by any machine; it exists so `dotfiles` can follow it.
 - `dotfiles` - Personal dotfiles flake; hades takes its `overlays.default`.
