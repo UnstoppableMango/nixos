@@ -206,8 +206,9 @@ The pod never builds and has no real store.
 Fixes that need a build run in `renovate-fixup.yml` on `renovate/**` pushes, on hosted runners:
 
 1. A credential-less job runs `nix run .#renovate-fixup` and uploads a patch.
-2. A second job mints a token for the contents-only `renovate-fixup` App, applies the patch, and pushes to that branch only.
+2. `renovate-fixup-push.yml` runs from `main` on `workflow_run`, applies the patch, mints a token for the contents-only `renovate-fixup` App, and pushes to that branch only.
 
+The App's private key lives in each repo's `renovate-fixup` environment, which only `main` can deploy to, so no workflow on another branch can read it.
 The builder VM never holds a push token.
 If the fixup fails, nothing is pushed and the workflow labels the PR `renovate:needs-human`, unless `main`'s latest gate is red, in which case it leaves the label off.
 A labelled PR never retries; Erik fixes the branch or closes the PR.
