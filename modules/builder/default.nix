@@ -36,7 +36,6 @@ in
       // lib.mergeAttrsList (
         map (account: {
           "${account}-cluster-join-token" = (agentFiles account)."cluster-join-token.key".path;
-          "${account}-binary-caches" = (agentFiles account)."binary-caches.json".path;
         }) accounts
       );
       filter = [
