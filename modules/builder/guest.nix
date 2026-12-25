@@ -178,6 +178,9 @@ in
         concurrentTasks = config.microvm.vcpu / 4;
         # Off the tmpfs root.
         baseDirectory = lib.mkForce "/nix/var/lib/hercules-ci-agent-${account}";
+        # No cache, so the agents push nothing to Cachix; attic gets main's paths
+        # through the nightly effect.
+        binaryCachesPath = pkgs.writeText "binary-caches.json" "{}";
         labels = {
           inherit account;
           host = config.networking.hostName;
@@ -207,7 +210,6 @@ in
         ''
           install -d -o ${user} -g ${user} -m 0700 ${settings.staticSecretsDirectory}
           ${install} ${secrets}/${account}-cluster-join-token ${settings.clusterJoinTokenPath}
-          ${install} ${secrets}/${account}-binary-caches ${settings.binaryCachesPath}
           jq -n --rawfile token ${secrets}/attic-push-token '{attic: {kind: "Secret", condition: "isDefaultBranch",
             data: {token: $token, endpoint: "http://${attic.guest}:${toString attic.port}/", cache: "${attic.cache}"}}}' \
             > ${settings.secretsJsonPath}
