@@ -60,7 +60,7 @@ Removing or renaming a var generator orphans the values already deployed to mach
 Check the `follows` graph when an input changes:
 
 - `dotfiles` must follow `sops-nix`. The module system dedupes imports by path, so two sops-nix store paths would double-declare `options.sops.*` in one home-manager configuration.
-- `nixpkgs-stable` is what `clan-core` follows, and `cairn` follows the same `clan-core`. A cairn or clan-core bump that breaks that alignment will produce confusing eval errors far from the change.
+- `clan-core` follows `nixpkgs`, and `cairn` follows the same `clan-core`. A cairn or clan-core bump that breaks that alignment will produce confusing eval errors far from the change.
 - Inputs use flattened dot notation (`inputs.nixpkgs.follows = "nixpkgs";`), not nested attribute sets.
 
 ## Module and host style

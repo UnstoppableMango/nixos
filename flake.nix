@@ -5,8 +5,8 @@
   nixConfig.extra-experimental-features = [ "pipe-operators" ];
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs?ref=nixos-25.11";
+    # Clan has one package set, so every machine is on stable: docs/adr/0001.
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.11";
     # Reaches machines only as `pkgs.unstable`, through modules/unstable.
     nixpkgs-unstable.url = "github:nixos/nixpkgs?ref=nixos-unstable";
     systems.url = "github:UnstoppableMango/nix-systems";
@@ -34,7 +34,7 @@
 
     clan-core = {
       url = "https://git.clan.lol/clan/clan-core/archive/26.05.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs-stable";
+      inputs.nixpkgs.follows = "nixpkgs";
       inputs.systems.follows = "systems";
       inputs.flake-parts.follows = "flake-parts";
       inputs.disko.follows = "disko";
