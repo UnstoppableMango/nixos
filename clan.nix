@@ -266,6 +266,7 @@ in
           # The monitor pushes every 5m and skips a down tunnel, so three misses page.
           vpn.qbittorrent.heartbeat = "15m";
           vpn.prowlarr.heartbeat = "15m";
+          vpn.deemix.heartbeat = "15m";
         };
       };
   };
