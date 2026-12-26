@@ -52,6 +52,9 @@ in
     # so microvm.nix's notify socket has to come from the kernel command line.
     boot.kernelParams = [ "systemd.set_credential=vmm.notify_socket:vsock-stream:2:8888" ];
 
+    # The agents advertise aarch64-linux through extra-platforms, so Hercules builds the Pis here.
+    boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
     microvm = {
       hypervisor = "cloud-hypervisor";
       vsock.cid = net.cid;

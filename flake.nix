@@ -151,6 +151,12 @@
         mynix.flakeModules.ci
       ];
 
+      # aarch64-linux builds the Pis' toplevels, emulated in the builder VM.
+      flake.herculesCI.ciSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+
       # Rebuilt whenever nixpkgs moves, so it gates nothing.
       ci.nightly.packages = [ "installer-iso" ];
 
