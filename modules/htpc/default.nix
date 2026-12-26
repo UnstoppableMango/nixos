@@ -1,6 +1,4 @@
-# Kodi on the TV under cage, always up. It quits after 30 idle minutes in its
-# menus and systemd restarts it. Playback resets that timer, so a nightly
-# restart covers a video left paused.
+# Kodi on the TV under cage, always up.
 {
   config,
   pkgs,
@@ -15,11 +13,9 @@
 
   kodi = {
     user = "kodi";
-    # A shutdown state of 0 is Quit.
-    settings = {
-      "powermanagement.shutdowntime" = "30";
-      "powermanagement.shutdownstate" = "0";
-    };
+    # Off, since every start wakes the TV over CEC. Written, not dropped, because
+    # guisettings.xml keeps the old value.
+    settings."powermanagement.shutdowntime" = "0";
   };
 
   users.users.kodi = {
