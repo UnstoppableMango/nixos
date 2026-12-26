@@ -161,7 +161,8 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 
 ### Key Flake Inputs
 
-- `nixpkgs` (nixos-unstable) / `nixpkgs-stable` (nixos-25.11, followed by `clan-core`) - Package sets
+- `nixpkgs` (nixos-26.11) - The package set of every machine, workstations included, since clan has one for the whole clan (`docs/adr/0001-stable-nixpkgs-clan-wide.md`).
+  `clan-core`, `cairn`, `mynix` and `dotfiles` follow it.
 - `nixpkgs-unstable` (nixos-unstable) - Reaches a machine only as `pkgs.unstable.<name>`, through the overlay in `modules/unstable`, which the `base` instance attaches.
   Each use carries a comment saying why the machine's own nixpkgs won't do, and no top-level name is ever replaced with an unstable one.
 - `flake-parts` - Modular flake framework
@@ -177,7 +178,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 - `nixos-hardware` - Hardware-specific module presets (hades)
 - `nixos-raspberrypi` - Raspberry Pi kernel, firmware, `config.txt` and the `kernel` bootloader for pik8s1-9, via `modules/service/pi/4b.nix`.
   It keeps its own pinned nixpkgs rather than following ours, so the kernel comes prebuilt from nixos-raspberrypi.cachix.org (a substituter on gaea and the Pis via `modules/cache/raspberrypi.nix`); `4b.nix` adds the two kernel attributes our 26.11 NixOS reads that its 26.05 kernel lacks.
-- `clan-core` (26.05) - Clan cluster management framework; manages all machines via `clan.nix`
+- `clan-core` (26.05, following `nixpkgs`) - Clan cluster management framework; manages all machines via `clan.nix`
 - `sops-nix` - SOPS secrets management; followed by both `clan-core` and `dotfiles`
 - `nixos-facter` - Hardware detection for facter-based configs
 - `nixos-anywhere` - Remote NixOS deployment

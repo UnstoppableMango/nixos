@@ -305,6 +305,9 @@ in
   programs._1password.enable = true;
   programs._1password-gui = {
     enable = true;
+    # 26.11 has 8.12.46, older than the 8.12.50 that last wrote tz's local vault.
+    # TODO: drop once 26.11 has 8.12.50 or newer.
+    package = pkgs.unstable._1password-gui;
     polkitPolicyOwners = [ "tz" ];
   };
 
@@ -313,6 +316,9 @@ in
   # next `systemctl restart tailscaled`.
   services.tailscale = {
     enable = true;
+    # 26.11 has 1.106.3, older than the 1.106.5 that last wrote tailscaled's state.
+    # TODO: drop once 26.11 has 1.106.5 or newer.
+    package = pkgs.unstable.tailscale;
     extraSetFlags = [
       "--operator=tz"
       "--shields-up"

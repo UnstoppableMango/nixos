@@ -51,7 +51,7 @@ This repository contains UnstoppableMango's personal NixOS configurations using 
 ## Dependencies and Inputs
 
 ### Key Flake Inputs
-- `nixpkgs` - Using nixos-unstable channel
+- `nixpkgs` - nixos-26.11 for every machine; unstable only as `pkgs.unstable.<name>`
 - `home-manager` - User environment management
 - `nixos-hardware` - Hardware-specific configurations
 - `flake-parts` - Modular flake framework
