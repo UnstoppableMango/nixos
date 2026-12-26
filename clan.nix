@@ -269,6 +269,8 @@ in
           vpn.sonarr.heartbeat = "15m";
           vpn."sonarr-4k".heartbeat = "15m";
           vpn.deemix.heartbeat = "15m";
+          vpn.radarr.heartbeat = "15m";
+          vpn."radarr-4k".heartbeat = "15m";
         };
       };
   };
