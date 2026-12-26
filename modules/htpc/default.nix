@@ -13,9 +13,13 @@
 
   kodi = {
     user = "kodi";
-    # Off, since every start wakes the TV over CEC. Written, not dropped, because
-    # guisettings.xml keeps the old value.
-    settings."powermanagement.shutdowntime" = "0";
+    settings = {
+      # Off, since every start wakes the TV over CEC. Written, not dropped,
+      # because guisettings.xml keeps the old value.
+      "powermanagement.shutdowntime" = "0";
+      # The CEC adapter puts the TV in standby when the screensaver starts.
+      "screensaver.time" = "15";
+    };
   };
 
   users.users.kodi = {

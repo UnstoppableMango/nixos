@@ -92,7 +92,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `hardware/` - Hardware-specific modules (currently NVIDIA config)
   - `htpc/` - Kodi under the cage kiosk compositor on agreus, always running, usually with the TV off.
     It imports `kodi/` for the `kodi` account and adds only what is particular to agreus.
-    Kodi idles rather than quitting, since each start wakes the TV over CEC; a 04:00 restart is when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
+    Kodi idles rather than quitting, since each start wakes the TV over CEC, and its screensaver puts the TV in standby after 15 minutes, set in the CEC adapter's settings in Kodi's UI; a 04:00 restart is when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
     Capped in kodi's user slice (`user-2000.slice`, named after its pinned uid) and not reserved from the kubelet, so the scheduler counts the memory Kodi has not grown into as free.
     Its "Steam on hades" add-on (`moonlight.nix`, under Games and Programs) streams Steam Big Picture from hades' Moonshine with Moonlight, which cage shows over Kodi until the stream ends; Moonlight is paired once by hand, since Moonshine keeps paired clients as state.
     Audio goes to the TV over HDMI, which shares a card with the analog jack; a WirePlumber rule prefers the `output:hdmi-stereo` profile so the card moves to it whenever the TV comes on, since it boots onto analog while the TV is off.
