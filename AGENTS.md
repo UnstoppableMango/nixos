@@ -27,7 +27,7 @@ Each machine's NixOS config lives under `machines/<name>/configuration.nix`.
 
 Plain NixOS modules live under `modules/` and are composed into machine configs via direct `imports`.
 Clan service modules (role-based, multi-machine) live under `modules/service/` and are registered as clan inventory modules in `clan.nix`.
-Modules every machine needs (`modules/disk-push`, `modules/dns`, `modules/gc`, `modules/nix`, `modules/pki`) are not imported per machine: the `base` instance in `clan.nix` attaches them to every inventory member through its `tags.all` role, the same way the `clan-cache` instance attaches `modules/cache`.
+Modules every machine needs (`modules/disk-push`, `modules/dns`, `modules/gc`, `modules/nix`, `modules/pki`, `modules/unstable`) are not imported per machine: the `base` instance in `clan.nix` attaches them to every inventory member through its `tags.all` role, the same way the `clan-cache` instance attaches `modules/cache`.
 
 The `rosequartz` Kubernetes cluster (control plane and workers listed in `clan/rosequartz-cluster.nix`) is **not** defined in this repo.
 It runs on [cairn](https://github.com/UnstoppableMango/cairn), a library flake that registers one clan service per cluster component (`@UnstoppableMango/{pki,etcd,apiserver,kubelet,loadbalancer,network,kubeconfig,inoculant,coredns,flux}`).
@@ -92,7 +92,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `hardware/` - Hardware-specific modules (currently NVIDIA config)
   - `htpc/` - Kodi under the cage kiosk compositor on agreus, always running, usually with the TV off.
     It imports `kodi/` for the `kodi` account and adds only what is particular to agreus.
-    Kodi quits itself after 30 idle minutes in its menus (a `kodi.settings` value) and systemd restarts it fresh; a 04:00 restart covers playback left paused, which that timer ignores, and is also when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
+    Kodi idles rather than quitting, since each start wakes the TV over CEC, and its screensaver puts the TV in standby after 15 minutes, set in the CEC adapter's settings in Kodi's UI; a 04:00 restart is when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
     Capped in kodi's user slice (`user-2000.slice`, named after its pinned uid) and not reserved from the kubelet, so the scheduler counts the memory Kodi has not grown into as free.
     Its "Steam on hades" add-on (`moonlight.nix`, under Games and Programs) streams Steam Big Picture from hades' Moonshine with Moonlight, which cage shows over Kodi until the stream ends; Moonlight is paired once by hand, since Moonshine keeps paired clients as state.
     Audio goes to the TV over HDMI, which shares a card with the analog jack; a WirePlumber rule prefers the `output:hdmi-stereo` profile so the card moves to it whenever the TV comes on, since it boots onto analog while the TV is off.
@@ -103,7 +103,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     `kodi.desktopEntry` installs Kodi with a desktop entry and `kodi` and `kodi-standalone` commands, which all run `kodi.applySettings` first when started by `kodi.user` and start plain Kodi for anyone else, since only that account's userdata gets the settings; vrk8s1's `tv` account starts Kodi that way from the Bigscreen home screen, which lists every installed desktop entry.
     The 04:10 JSON-RPC call (`kodi-scan.service`) rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
     It reaches only a running Kodi, so `kodi.nightlyScan = false` turns it off on vrk8s1, where Kodi is usually closed and rescans on each start through the `videolibrary.updateonstartup` and `musiclibrary.updateonstartup` settings instead.
-    agreus keeps the timer, since its Kodi restarts after every idle quit and would rescan each time.
+    agreus keeps the timer, since its Kodi is always running.
     Media sources are WebDAV shares from copyparty in the-cluster (`apps/media`), written to a store-linked `sources.xml`, so sources added in Kodi's UI do not persist.
   - `kiosk/` - A web page in Firefox kiosk mode under cage, always on, on pik8s3's display, where it shows the `uptime/` status page.
     Its user slice is capped at `kiosk.memoryMax`; on a Kubernetes node, reserve that much from the kubelet.
@@ -126,6 +126,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     It pushes agent liveness to `builder_agents` and free space on `/nix` to `builder_disk`.
     An hourly `builder-gc` stops both agents below 15% free on `/nix`, collects until 35% is free with nothing rooted, starts them again, and pushes to `builder_gc`, failing when it falls short.
     No host runs a Hercules agent outside it; gaea keeps the agents' vars and hands them to the VM.
+    On gaea the VM gets only idle CPU, from its own top-level `builder.slice`.
     On the host, nix-daemon is capped, and the kubelet reserves its ceiling and the VMs' memory, since gaea has no swap.
   - `vm-host/` - What gaea does for each microVM: a tap with its `/30`, the logical volume's ownership, a mangle filter on what the VM may open (`vmHost.vms.<name>.filter`), and its secrets, which cloud-hypervisor cannot take as credentials, built into an erofs image attached as a read-only disk.
   - `pihole/` - Pi-hole on pik8s1, pik8s2 and pik8s6, outside rosequartz, so the LAN keeps a filtering resolver while the cluster is down.
@@ -161,6 +162,8 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 ### Key Flake Inputs
 
 - `nixpkgs` (nixos-unstable) / `nixpkgs-stable` (nixos-25.11, followed by `clan-core`) - Package sets
+- `nixpkgs-unstable` (nixos-unstable) - Reaches a machine only as `pkgs.unstable.<name>`, through the overlay in `modules/unstable`, which the `base` instance attaches.
+  Each use carries a comment saying why the machine's own nixpkgs won't do, and no top-level name is ever replaced with an unstable one.
 - `flake-parts` - Modular flake framework
 - `home-manager` - Not imported by any machine; it exists so `dotfiles` can follow it.
 - `dotfiles` - Personal dotfiles flake; hades takes its `overlays.default`.

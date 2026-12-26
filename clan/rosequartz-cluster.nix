@@ -85,6 +85,11 @@ let
       role = "worker";
       ip = "10.0.69.11";
       maxPods = 250;
+      # The first node on nix-snapshotter, so pods here can run
+      # `nix:0/nix/store/...` images off the node's store. Switching
+      # snapshotters discards the images containerd already holds, so drain
+      # the node before deploying this.
+      nixSnapshotter = true;
     };
   };
 in
