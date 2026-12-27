@@ -105,6 +105,8 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     It reaches only a running Kodi, so `kodi.nightlyScan = false` turns it off on vrk8s1, where Kodi is usually closed and rescans on each start through the `videolibrary.updateonstartup` and `musiclibrary.updateonstartup` settings instead.
     agreus keeps the timer, since its Kodi is always running.
     Media sources are WebDAV shares from copyparty in the-cluster (`apps/media`), written to a store-linked `sources.xml`, so sources added in Kodi's UI do not persist.
+    `watchparty/` is a WatchParty add-on (Videos > Add-ons) that joins a room by link and follows its video, position and pause, never controlling the room; it plays direct links, HLS and YouTube (through the YouTube add-on), not screen shares, file shares or the virtual browser.
+    `watchparty.py` holds the server's protocol, socket.io 4 over a websocket, and imports nothing from Kodi.
   - `kiosk/` - A web page in Firefox kiosk mode under cage, always on, on pik8s3's display, where it shows the `uptime/` status page.
     Its user slice is capped at `kiosk.memoryMax`; on a Kubernetes node, reserve that much from the kubelet.
   - `uptime/` - Gatus on pik8s3, outside rosequartz, so something still reports the cluster down while it is down.
