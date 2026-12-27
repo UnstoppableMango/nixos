@@ -25,6 +25,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    plasma-manager = {
+      url = "git+https://github.com/nix-community/plasma-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     nixos-anywhere = {
       url = "github:nix-community/nixos-anywhere";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -161,6 +167,12 @@
 
       # Also imported outside this clan, by a machine that only takes the module.
       flake.nixosModules.gaming-vm = import ./modules/gaming-vm { inherit (inputs) nixvirt; };
+      flake.nixosModules.distro = import ./modules/distro { inherit inputs; };
+
+      flake.templates.distro = {
+        path = ./templates/distro;
+        description = "A machine running the distro";
+      };
 
       cairn.clusters.rosequartz = import ./clan/rosequartz-cluster.nix;
 
@@ -215,7 +227,7 @@
                 ) inputs.self.nixosConfigurations
               );
 
-          # The gaming VM's only machine outside this clan is somebody else's, so it is built here.
+          # The gaming VM's and the distro's only machine outside this clan is somebody else's, so they are built here.
           checks = lib.optionalAttrs (system == "x86_64-linux") {
             gaming-vm =
               (inputs.nixpkgs.lib.nixosSystem {
@@ -231,6 +243,15 @@
                     boot.loader.grub.device = "nodev";
                     system.stateVersion = "26.05";
                   }
+                ];
+              }).config.system.build.toplevel;
+
+            distro =
+              (inputs.nixpkgs.lib.nixosSystem {
+                modules = [
+                  inputs.self.nixosModules.distro
+                  ./modules/distro/example.nix
+                  { nixpkgs.hostPlatform = system; }
                 ];
               }).config.system.build.toplevel;
           };

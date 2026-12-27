@@ -77,6 +77,11 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `pki/` - Trusts the UnMango Root CA G2 from [pki](https://github.com/UnstoppableMango/pki) system-wide; `ca.pem` is a copy of that repo's `certs/ca.pem`.
     Every `*.thecluster.lan` cert chains to it through UnMango Private CA 01.
     `thecluster-lan-nginx-ca.pem` is the pre-ceremony CA, trusted on every machine alongside it until the-cluster's gateway serves the new chain.
+  - `distro/` - The distro (`nixosModules.distro`, `distro.*`), a Plasma desktop for a coworker's machine outside the clan, which imports it from its own flake made from `templates.distro`; the `distro` check builds it from `example.nix`.
+    Each part (`plasma`, `theme`, `shell`, `browsers`, `apps`, `gaming`) has an enable, on by default, which the owner turns off to take that part over.
+    `home.nix` reaches every account in `home-manager.users` through `home-manager.sharedModules` and turns on dotfiles' `dotfiles.zsh` and `dotfiles.zen`; it imports the modules whose options dotfiles' modules set even when off, and Home Manager keeps its own pkgs, since dotfiles' modules add overlays.
+    The look is Sweet (`sweet-nova`, the only Sweet package with Plasma parts), Candy icons and Kvantum, set through plasma-manager; the panel stays Plasma's default.
+    See `docs/adr/0002-distro-for-machines-outside-the-clan.md`.
   - `gaming-vm/` - A Windows gaming VM (`gamingVm.*`), exported as `nixosModules.gaming-vm` for a coworker's machine outside the clan, which the `gaming-vm` check builds from `example.nix`.
     The guest GPU is bound to vfio-pci at boot, since RDNA3 cards often need a cold boot after a reset; no clan machine imports it yet.
     The picture comes through Looking Glass B8-rc1 over KVMFR; nixpkgs has B7, which B8 cannot talk to, so the Windows side needs the B8-rc1 IDD.
