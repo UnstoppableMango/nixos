@@ -1,6 +1,11 @@
 # The half of the distro for each account in `home-manager.users`, read from the machine's `distro` options.
 { inputs }:
-{ osConfig, lib, ... }:
+{
+  config,
+  osConfig,
+  lib,
+  ...
+}:
 let
   cfg = osConfig.distro;
 in
@@ -15,9 +20,14 @@ in
     dotfiles.inputs.direnv-instant.homeModules.direnv-instant
   ];
 
-  programs.plasma = lib.mkIf (cfg.plasma.enable && cfg.theme.enable) {
+  programs.plasma = lib.mkIf cfg.plasma.enable {
     enable = true;
-    workspace = {
+    # Powerlevel10k's glyphs need its Nerd Font, which Konsole takes from here.
+    fonts.fixedWidth = lib.mkIf cfg.shell.enable {
+      family = config.dotfiles.zsh.font;
+      pointSize = 10;
+    };
+    workspace = lib.mkIf cfg.theme.enable {
       colorScheme = "Sweet";
       iconTheme = "candy-icons";
       cursor.theme = "Sweet-cursors";
@@ -37,6 +47,7 @@ in
   };
 
   dotfiles.zsh.enable = lib.mkDefault cfg.shell.enable;
+  dotfiles.fonts.enable = lib.mkDefault cfg.shell.enable;
   dotfiles.zen.enable = lib.mkDefault cfg.browsers.enable;
 
   home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
