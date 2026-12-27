@@ -35,6 +35,11 @@ in
         useUserPackages = true;
         sharedModules = [ (import ./home.nix { inherit inputs; }) ];
       };
+      # ../nix leaves these to clan-core, which this machine does not have.
+      nix.settings.experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       networking.networkmanager.enable = true;
       hardware.bluetooth.enable = true;
     }
@@ -64,7 +69,11 @@ in
         wantedBy = [ "multi-user.target" ];
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];
-        serviceConfig.Type = "oneshot";
+        serviceConfig = {
+          Type = "oneshot";
+          Restart = "on-failure";
+          RestartSec = 10;
+        };
         script = "${lib.getExe pkgs.flatpak} remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo";
       };
     })

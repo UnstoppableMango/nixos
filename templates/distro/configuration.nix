@@ -16,6 +16,7 @@
     extraGroups = [
       "wheel"
       "networkmanager"
+      "libvirtd"
     ];
   };
   home-manager.users.USERNAME = { };

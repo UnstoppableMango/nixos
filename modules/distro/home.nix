@@ -1,4 +1,4 @@
-# Every account's half of the distro, read from the machine's `distro` options.
+# The half of the distro for each account in `home-manager.users`, read from the machine's `distro` options.
 { inputs }:
 { osConfig, lib, ... }:
 let
@@ -36,8 +36,8 @@ in
     '';
   };
 
-  dotfiles.zsh.enable = cfg.shell.enable;
-  dotfiles.zen.enable = cfg.browsers.enable;
+  dotfiles.zsh.enable = lib.mkDefault cfg.shell.enable;
+  dotfiles.zen.enable = lib.mkDefault cfg.browsers.enable;
 
   home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
 }

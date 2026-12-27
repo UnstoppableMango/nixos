@@ -79,7 +79,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     `thecluster-lan-nginx-ca.pem` is the pre-ceremony CA, trusted on every machine alongside it until the-cluster's gateway serves the new chain.
   - `distro/` - The distro (`nixosModules.distro`, `distro.*`), a Plasma desktop for a coworker's machine outside the clan, which imports it from its own flake made from `templates.distro`; the `distro` check builds it from `example.nix`.
     Each part (`plasma`, `theme`, `shell`, `browsers`, `apps`, `gaming`) has an enable, on by default, which the owner turns off to take that part over.
-    `home.nix` reaches every account through `home-manager.sharedModules` and turns on dotfiles' `dotfiles.zsh` and `dotfiles.zen`; it imports the modules whose options dotfiles' modules set even when off, and Home Manager keeps its own pkgs, since dotfiles' modules add overlays.
+    `home.nix` reaches every account in `home-manager.users` through `home-manager.sharedModules` and turns on dotfiles' `dotfiles.zsh` and `dotfiles.zen`; it imports the modules whose options dotfiles' modules set even when off, and Home Manager keeps its own pkgs, since dotfiles' modules add overlays.
     The look is Sweet (`sweet-nova`, the only Sweet package with Plasma parts), Candy icons and Kvantum, set through plasma-manager; the panel stays Plasma's default.
     See `docs/adr/0002-distro-for-machines-outside-the-clan.md`.
   - `gaming-vm/` - A Windows gaming VM (`gamingVm.*`), exported as `nixosModules.gaming-vm` for a coworker's machine outside the clan, which the `gaming-vm` check builds from `example.nix`.
