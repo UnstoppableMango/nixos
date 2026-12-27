@@ -59,6 +59,9 @@ class Room:
         )
         # A redirect could downgrade the connection that carries the session secret.
         self.ws = websocket.create_connection(f"{server.replace('http', 'ws', 1)}/socket.io/?{query}", timeout=TIMEOUT, redirect_limit=0)
+        if self.ws.getstatus() != 101:
+            self.ws.close()
+            raise RoomError(f"The server answered {self.ws.getstatus()} instead of opening the room")
         self.ws.recv()  # engine.io's open packet
         self._send("40", {"sessionId": session_id})
         for event, _ in self.receive(TIMEOUT):
