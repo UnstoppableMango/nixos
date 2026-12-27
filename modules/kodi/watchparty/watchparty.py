@@ -8,6 +8,7 @@ import urllib.request
 import websocket
 
 DEFAULT_SERVER = "https://www.watchparty.me"
+TIMEOUT = 15
 
 
 class RoomError(Exception):
@@ -17,9 +18,15 @@ class RoomError(Exception):
 def parse_room(link):
     """Returns the server and room id of a room link, a /r/ vanity link or a bare room id."""
     link = link.strip()
-    url = urllib.parse.urlsplit(link)
+    try:
+        url = urllib.parse.urlsplit(link)
+    except ValueError as e:
+        raise RoomError(f"Not a WatchParty room: {link}") from e
     if not url.netloc:
         return DEFAULT_SERVER, link.strip("/#")
+    # The room password and session secret go to the server.
+    if url.scheme != "https":
+        raise RoomError(f"Only https rooms are supported: {link}")
     server = f"{url.scheme}://{url.netloc}"
     if url.fragment:
         return server, url.fragment
@@ -27,7 +34,7 @@ def parse_room(link):
     if len(path) == 2 and path[0] == "watch":
         return server, path[1]
     if len(path) == 2 and path[0] == "r":
-        with urllib.request.urlopen(f"{server}/resolveRoom/{urllib.parse.quote(path[1])}") as resp:
+        with urllib.request.urlopen(f"{server}/resolveRoom/{urllib.parse.quote(path[1])}", timeout=TIMEOUT) as resp:
             room = json.load(resp)
         if room:
             return server, room["roomId"].lstrip("/")
@@ -38,7 +45,7 @@ class Room:
     def __init__(self, server, room_id, client_id, session_id, password=""):
         self.client_id = client_id
         self.namespace = "/" + room_id
-        with urllib.request.urlopen(f"{server}/resolveShard/{room_id}") as resp:
+        with urllib.request.urlopen(f"{server}/resolveShard/{room_id}", timeout=TIMEOUT) as resp:
             shard = resp.read().decode().strip()
         query = urllib.parse.urlencode(
             {
@@ -50,10 +57,10 @@ class Room:
                 "roomId": room_id,
             }
         )
-        self.ws = websocket.create_connection(f"{server.replace('http', 'ws', 1)}/socket.io/?{query}", timeout=15)
+        self.ws = websocket.create_connection(f"{server.replace('http', 'ws', 1)}/socket.io/?{query}", timeout=TIMEOUT)
         self.ws.recv()  # engine.io's open packet
         self._send("40", {"sessionId": session_id})
-        for event, _ in self.receive(15):
+        for event, _ in self.receive(TIMEOUT):
             if event == "connect":
                 return
         raise RoomError("The room did not answer")

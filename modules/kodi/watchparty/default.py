@@ -40,10 +40,24 @@ def kodi_url(video):
 
 
 class Player(xbmc.Player):
-    stopped = False
+    def __init__(self):
+        super().__init__()
+        self.stopped = False
+        self.ended = False
+        # Set while Kodi replaces the room's last video, whose stop is not the viewer's.
+        self.replacing = False
+
+    def onAVStarted(self):
+        self.replacing = False
 
     def onPlayBackStopped(self):
-        self.stopped = True
+        if not self.replacing:
+            self.stopped = True
+
+    def onPlayBackEnded(self):
+        self.ended = True
+
+    onPlayBackError = onPlayBackEnded
 
 
 class Follower:
@@ -56,7 +70,6 @@ class Follower:
         self.pending = None
         self.loading_since = 0
         self.playing = False
-        self.stop_ignored_until = 0
         self.settled_at = 0
 
     def handle(self, event, data):
@@ -71,7 +84,7 @@ class Follower:
         elif event == "REC:seek":
             if self.pending is not None:
                 self.pending = data
-            elif self.playing:
+            elif self.seekable():
                 self.player.seekTime(data)
         elif event == "REC:tsMap":
             others = [ts for client, ts in data.items() if client != self.room.client_id]
@@ -82,50 +95,46 @@ class Follower:
     def load(self, video, position):
         self.playing = False
         self.pending = None
+        self.player.ended = False
         url = kodi_url(video)
+        self.player.replacing = self.player.isPlaying()
         if not url:
             if self.player.isPlaying():
-                self.ignore_stop()
                 self.player.stop()
             notify("Kodi can't play what the room is showing" if video else "The room has nothing on")
             return
-        self.ignore_stop()
         self.player.play(url)
         self.pending = position
         self.loading_since = time.monotonic()
 
-    def ignore_stop(self):
-        self.player.stopped = False
-        self.stop_ignored_until = time.monotonic() + 5
+    def seekable(self):
+        # Live streams have no length, and every viewer is at their own point in them.
+        return self.playing and self.player.isPlayingVideo() and self.player.getTotalTime() > 0
 
     def apply_pause(self):
-        if self.playing and self.paused != xbmc.getCondVisibility("Player.Paused"):
+        if self.playing and self.player.isPlaying() and self.paused != xbmc.getCondVisibility("Player.Paused"):
             self.player.pause()
 
     def tick(self):
         """Keeps Kodi with the room. Returns False once the viewer has stopped playback, which leaves the room."""
-        if self.player.stopped and time.monotonic() > self.stop_ignored_until:
+        if self.player.stopped:
             return False
-        self.player.stopped = False
+        if self.player.ended:
+            # The room moves on, or not, without Kodi.
+            self.playing = False
+            self.player.ended = False
         if self.pending is not None:
-            if self.player.isPlayingVideo() and self.player.getTotalTime() > 0:
-                if self.pending > 1:
+            if self.player.isPlayingVideo():
+                self.playing = True
+                if self.pending > 1 and self.seekable():
                     self.player.seekTime(self.pending)
                 self.pending = None
-                self.playing = True
                 self.apply_pause()
             elif time.monotonic() - self.loading_since > LOAD_TIMEOUT:
                 self.pending = None
                 notify("Kodi couldn't open the room's video")
             return True
-        # Live streams have no length, and every viewer is at their own point in them.
-        if (
-            self.playing
-            and not self.paused
-            and self.leader is not None
-            and time.monotonic() > self.settled_at
-            and self.player.getTotalTime() > 0
-        ):
+        if self.leader is not None and time.monotonic() > self.settled_at and self.seekable():
             if abs(self.player.getTime() - self.leader) > MAX_DRIFT:
                 self.player.seekTime(self.leader)
         return True
@@ -147,10 +156,15 @@ def save_state(state):
 
 def join(state, link):
     server, room_id = parse_room(link)
-    passwords = state.setdefault("passwords", {})
+    # Each server gets its own identity, and only its own rooms' passwords.
+    # The server ties a client id to the first session that claims it.
+    creds = state.setdefault("servers", {}).setdefault(
+        server, {"clientId": str(uuid.uuid4()), "sessionId": str(uuid.uuid4()), "passwords": {}}
+    )
+    passwords = creds["passwords"]
     while True:
         try:
-            return Room(server, room_id, state["clientId"], state["sessionId"], passwords.get(room_id, ""))
+            return Room(server, room_id, creds["clientId"], creds["sessionId"], passwords.get(room_id, ""))
         except RoomError as e:
             if str(e) != "password":
                 raise
@@ -166,9 +180,6 @@ def main():
     if not link:
         return
     state["room"] = link
-    # The server ties a client id to the first session that claims it.
-    state.setdefault("clientId", str(uuid.uuid4()))
-    state.setdefault("sessionId", str(uuid.uuid4()))
     try:
         room = join(state, link)
     except (RoomError, OSError, websocket.WebSocketException) as e:
