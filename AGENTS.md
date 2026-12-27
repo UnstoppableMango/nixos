@@ -77,6 +77,11 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `pki/` - Trusts the UnMango Root CA G2 from [pki](https://github.com/UnstoppableMango/pki) system-wide; `ca.pem` is a copy of that repo's `certs/ca.pem`.
     Every `*.thecluster.lan` cert chains to it through UnMango Private CA 01.
     `thecluster-lan-nginx-ca.pem` is the pre-ceremony CA, trusted on every machine alongside it until the-cluster's gateway serves the new chain.
+  - `distro/` - The distro (`nixosModules.distro`, `distro.*`), a Plasma desktop for a coworker's machine outside the clan, which imports it from its own flake made from `templates.distro`; the `distro` check builds it from `example.nix`.
+    Each part (`plasma`, `theme`, `shell`, `browsers`, `apps`, `gaming`) has an enable, on by default, which the owner turns off to take that part over.
+    `home.nix` reaches every account in `home-manager.users` through `home-manager.sharedModules` and turns on dotfiles' `dotfiles.zsh` and `dotfiles.zen`; it imports the modules whose options dotfiles' modules set even when off, and Home Manager keeps its own pkgs, since dotfiles' modules add overlays.
+    The look is Sweet (`sweet-nova`, the only Sweet package with Plasma parts), Candy icons and Kvantum, set through plasma-manager; the panel stays Plasma's default.
+    See `docs/adr/0002-distro-for-machines-outside-the-clan.md`.
   - `gaming-vm/` - A Windows gaming VM (`gamingVm.*`), exported as `nixosModules.gaming-vm` for a coworker's machine outside the clan, which the `gaming-vm` check builds from `example.nix`.
     The guest GPU is bound to vfio-pci at boot, since RDNA3 cards often need a cold boot after a reset; no clan machine imports it yet.
     The picture comes through Looking Glass B8-rc1 over KVMFR; nixpkgs has B7, which B8 cannot talk to, so the Windows side needs the B8-rc1 IDD.
@@ -92,7 +97,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
   - `hardware/` - Hardware-specific modules (currently NVIDIA config)
   - `htpc/` - Kodi under the cage kiosk compositor on agreus, always running, usually with the TV off.
     It imports `kodi/` for the `kodi` account and adds only what is particular to agreus.
-    Kodi quits itself after 30 idle minutes in its menus (a `kodi.settings` value) and systemd restarts it fresh; a 04:00 restart covers playback left paused, which that timer ignores, and is also when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
+    Kodi idles rather than quitting, since each start wakes the TV over CEC, and its screensaver puts the TV in standby after 15 minutes, set in the CEC adapter's settings in Kodi's UI; a 04:00 restart is when a deploy reaches a running Kodi, since `services.cage.restartIfChanged` is off.
     Capped in kodi's user slice (`user-2000.slice`, named after its pinned uid) and not reserved from the kubelet, so the scheduler counts the memory Kodi has not grown into as free.
     Its "Steam on hades" add-on (`moonlight.nix`, under Games and Programs) streams Steam Big Picture from hades' Moonshine with Moonlight, which cage shows over Kodi until the stream ends; Moonlight is paired once by hand, since Moonshine keeps paired clients as state.
     Audio goes to the TV over HDMI, which shares a card with the analog jack; a WirePlumber rule prefers the `output:hdmi-stereo` profile so the card moves to it whenever the TV comes on, since it boots onto analog while the TV is off.
@@ -103,8 +108,10 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     `kodi.desktopEntry` installs Kodi with a desktop entry and `kodi` and `kodi-standalone` commands, which all run `kodi.applySettings` first when started by `kodi.user` and start plain Kodi for anyone else, since only that account's userdata gets the settings; vrk8s1's `tv` account starts Kodi that way from the Bigscreen home screen, which lists every installed desktop entry.
     The 04:10 JSON-RPC call (`kodi-scan.service`) rescans the video and music libraries, since Kodi cannot watch copyparty for new files; which content type each source holds is set once in Kodi's UI and lives in its database.
     It reaches only a running Kodi, so `kodi.nightlyScan = false` turns it off on vrk8s1, where Kodi is usually closed and rescans on each start through the `videolibrary.updateonstartup` and `musiclibrary.updateonstartup` settings instead.
-    agreus keeps the timer, since its Kodi restarts after every idle quit and would rescan each time.
+    agreus keeps the timer, since its Kodi is always running.
     Media sources are WebDAV shares from copyparty in the-cluster (`apps/media`), written to a store-linked `sources.xml`, so sources added in Kodi's UI do not persist.
+    `watchparty/` is a WatchParty add-on (Videos > Add-ons) that joins a room by link and follows its video, position and pause, never controlling the room; it plays direct links, HLS and YouTube (through the YouTube add-on), not screen shares, file shares or the virtual browser.
+    `watchparty.py` holds the server's protocol, socket.io 4 over a websocket, and imports nothing from Kodi.
   - `kiosk/` - A web page in Firefox kiosk mode under cage, always on, on pik8s3's display, where it shows the `uptime/` status page.
     Its user slice is capped at `kiosk.memoryMax`; on a Kubernetes node, reserve that much from the kubelet.
   - `uptime/` - Gatus on pik8s3, outside rosequartz, so something still reports the cluster down while it is down.
