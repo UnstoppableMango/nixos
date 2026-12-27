@@ -150,7 +150,8 @@
       ];
 
       # aarch64-linux builds the Pis' toplevels, emulated in the builder VM.
-      flake.herculesCI.ciSystems = [
+      # Forced over nix-systems' own x86_64-linux definition.
+      flake.herculesCI.ciSystems = inputs.nixpkgs.lib.mkForce [
         "x86_64-linux"
         "aarch64-linux"
       ];
