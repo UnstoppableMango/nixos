@@ -1,3 +1,4 @@
+{ inputs }:
 {
   _class = "clan.service";
   manifest.name = "raspberry-pi";
@@ -13,7 +14,7 @@
     description = "Raspberry Pi 4B";
     perInstance.nixosModule.imports = [
       ../../cache/raspberrypi.nix
-      ./4b.nix
+      (import ./4b.nix { inherit (inputs) nixpkgs nixos-raspberrypi; })
       ./minimal.nix
     ];
   };

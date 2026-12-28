@@ -1,3 +1,4 @@
+{ inputs }:
 { lib, ... }:
 {
   _class = "clan.service";
@@ -23,7 +24,7 @@
           ../../gc
           ../../nix
           ../../pki
-          ../../unstable
+          (import ../../unstable { inherit (inputs) nixpkgs-unstable; })
           (
             { pkgs, ... }:
             {

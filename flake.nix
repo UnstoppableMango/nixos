@@ -162,12 +162,23 @@
 
       clan = {
         imports = [ (import ./clan.nix { inherit inputs; }) ];
-        specialArgs = { inherit inputs; };
       };
 
       # Also imported outside this clan, by a machine that only takes the module.
       flake.nixosModules.gaming-vm = import ./modules/gaming-vm { inherit (inputs) nixvirt; };
-      flake.nixosModules.distro = import ./modules/distro { inherit inputs; };
+      flake.nixosModules.distro = import ./modules/distro {
+        inherit (inputs.home-manager.nixosModules) home-manager;
+        inherit (inputs.self.nixosModules) gaming-vm;
+        homeModules = with inputs; [
+          plasma-manager.homeModules.plasma-manager
+          dotfiles.homeModules.dotfiles
+          # Options dotfiles' modules set even when they are off.
+          nixvim.homeModules.nixvim
+          sops-nix.homeManagerModules.sops
+          dotfiles.inputs.stylix.homeModules.stylix
+          dotfiles.inputs.direnv-instant.homeModules.direnv-instant
+        ];
+      };
 
       flake.templates.distro = {
         path = ./templates/distro;

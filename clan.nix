@@ -50,13 +50,17 @@ in
     description = "THECLUSTER";
   };
 
-  modules."@UnstoppableMango/base" = import ./modules/service/base;
+  modules."@UnstoppableMango/base" = inputs.nixpkgs.lib.modules.importApply ./modules/service/base {
+    inherit inputs;
+  };
   modules."@UnstoppableMango/build-host" = import ./modules/service/build-host;
   modules."@UnstoppableMango/hercules-ci-agent" =
     inputs.nixpkgs.lib.modules.importApply ./modules/service/hercules-ci-agent
       { inherit inputs; };
   modules."@UnstoppableMango/k3s" = import ./modules/service/k3s;
-  modules."@UnstoppableMango/pi" = import ./modules/service/pi;
+  modules."@UnstoppableMango/pi" = inputs.nixpkgs.lib.modules.importApply ./modules/service/pi {
+    inherit inputs;
+  };
   modules."@UnstoppableMango/trouble" = import ./modules/service/trouble;
 
   inventory.machines = machines;

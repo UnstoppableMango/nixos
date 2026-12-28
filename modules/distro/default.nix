@@ -1,5 +1,9 @@
 # A desktop for a machine outside this clan, which imports it from its own flake.
-{ inputs }:
+{
+  home-manager,
+  gaming-vm,
+  homeModules,
+}:
 {
   config,
   lib,
@@ -12,8 +16,8 @@ let
 in
 {
   imports = [
-    inputs.home-manager.nixosModules.home-manager
-    inputs.self.nixosModules.gaming-vm
+    home-manager
+    gaming-vm
     ../gc
     ../nix
   ];
@@ -33,7 +37,7 @@ in
         # dotfiles' modules add overlays, which Home Manager refuses on the system's pkgs.
         useGlobalPkgs = false;
         useUserPackages = true;
-        sharedModules = [ (import ./home.nix { inherit inputs; }) ];
+        sharedModules = homeModules ++ [ ./home.nix ];
       };
       # ../nix leaves these to clan-core, which this machine does not have.
       nix.settings.experimental-features = [

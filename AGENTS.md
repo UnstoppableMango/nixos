@@ -202,6 +202,9 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 ## Code Style
 
 - Use `inputs@{ ... }` pattern when binding flake inputs
+- Only `flake.nix`, `clan.nix` and clan services (`modules/service/`, through `importApply`) take `inputs`.
+  Any other module takes the specific values it needs, such as `modules/gaming-vm`'s `nixvirt`, so it does not depend on the shape of this flake's inputs.
+  Machines get no `inputs` in `specialArgs`.
 - Use `with inputs; [ ... ]` when referencing multiple inputs in a module list
 - Modules are plain NixOS modules; compose them into host configs via direct `imports`
 - Each functional area under `modules/` gets its own directory with a `default.nix`
