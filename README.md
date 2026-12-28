@@ -12,15 +12,19 @@ The `rosequartz` Kubernetes cluster that most of these machines belong to is def
 
 | Host | Address | Hardware | Role |
 | --- | --- | --- | --- |
-| hades | `192.168.1.69`, `10.0.69.69` | ASUS ROG Strix X570-E, AMD GPU, BTRFS | Desktop workstation |
-| agreus | `10.0.69.187` | Generic x86_64 mini PC | rosequartz worker |
-| pollux | `10.0.69.14` | Sandy Bridge i5, legacy BIOS | rosequartz worker |
-| castor | `10.0.69.13` | Sandy Bridge i5-2500, pollux's twin | rosequartz worker |
-| zeus | `10.0.69.10` | Dual Xeon E5-2670 tower, legacy BIOS | rosequartz worker |
-| gaea | `10.0.69.11` | EPYC 7502 rack box, UEFI | rosequartz worker |
-| pik8s1-2 | `10.0.69.101-102` | Raspberry Pi 4B | rosequartz control plane |
-| pik8s3 | `10.0.69.103` | Raspberry Pi 4B | rosequartz worker |
-| pik8s4-6 | `10.0.69.104-106` | Raspberry Pi 4B | rosequartz control plane |
+| hades | `192.168.1.69`, `10.0.69.69` | ASUS ROG Strix X570-E, Ryzen 9 5900X, 32 GB, Radeon RX 7900 XTX | Desktop workstation |
+| agreus | `10.0.69.187` | Lenovo ThinkCentre Tiny, i7-7700T, 16 GB | rosequartz worker, HTPC (Kodi) |
+| pollux | `10.0.69.14` | Sandy Bridge i5-2500, 4 GB, legacy BIOS | rosequartz worker |
+| castor | `10.0.69.13` | Sandy Bridge i5-2500, 4 GB, pollux's twin | rosequartz worker |
+| zeus | `10.0.69.10` | ASRock EP2C602-4L/D16, dual Xeon E5-2670, 128 GB, legacy BIOS | rosequartz worker |
+| gaea | `10.0.69.11` | Supermicro H11DSi-NT, EPYC 7502, 512 GB | rosequartz worker, attic cache and CI builder VMs |
+| apollo | `10.0.69.12` | ASUS ROG Zenith Extreme Alpha, Threadripper 2950X, 32 GB, GTX 1060 | rosequartz GPU worker |
+| vrk8s1 | `10.0.69.16` | GIGABYTE B550I AORUS PRO AX, Ryzen 7 5700G, 32 GB, RTX 2080 Ti | rosequartz GPU worker, living-room TV (Plasma Bigscreen) |
+| pik8s1-2 | `10.0.69.101-102` | Raspberry Pi 4B, 4 GB | Pi-hole |
+| pik8s3 | `10.0.69.103` | Raspberry Pi 4B, 4 GB | Gatus uptime checker and status display |
+| pik8s4-5 | `10.0.69.104-105` | Raspberry Pi 4B, 4 GB | rosequartz etcd member |
+| pik8s6 | `10.0.69.106` | Raspberry Pi 4B, 4 GB | Pi-hole |
+| pik8s7-9 | `10.0.69.107-109` | Raspberry Pi 4B, 8 GB | rosequartz control plane |
 
 Machine metadata (address, arch, role tags) comes from the shared [hosts](https://github.com/UnstoppableMango/hosts) flake rather than being defined here.
 Physical topology, VLANs, and switch ports are in [NETWORK.md](./NETWORK.md).
@@ -39,7 +43,7 @@ make system      # Update the local flake and rebuild/switch
 Raspberry Pi images:
 
 ```sh
-make sd-images      # Build SD card images for all six Pis
+make sd-images      # Build SD card images for all nine Pis
 make pik8s4-sd      # Build one image into bin/
 make pik8s4-flash   # dd that image to $DISK (default /dev/sdi)
 ```
