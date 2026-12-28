@@ -1,9 +1,10 @@
-{ inputs, lib, ... }:
+{ nixpkgs, nixos-raspberrypi }:
+{ lib, ... }:
 let
   # flashrom 1.8.0's tests fail on aarch64 and block raspberrypi-eeprom; they
   # cover chip drivers rpi-eeprom-update does not use. Not an overlay: this
   # module takes packages from legacyPackages, outside the pkgs fixpoint.
-  pkgs = inputs.nixpkgs.legacyPackages.aarch64-linux.extend (
+  pkgs = nixpkgs.legacyPackages.aarch64-linux.extend (
     _: prev: {
       flashrom = prev.flashrom.overrideAttrs { doCheck = false; };
     }
@@ -11,12 +12,12 @@ let
 in
 {
   imports = [
-    inputs.nixos-raspberrypi.lib.int.default-nixos-raspberrypi-config
-    inputs.nixos-raspberrypi.nixosModules.raspberry-pi-4.base
+    nixos-raspberrypi.lib.int.default-nixos-raspberrypi-config
+    nixos-raspberrypi.nixosModules.raspberry-pi-4.base
   ];
 
   # nixos-raspberrypi.lib.nixosSystem would otherwise pass this in specialArgs.
-  _module.args.nixos-raspberrypi = inputs.nixos-raspberrypi;
+  _module.args.nixos-raspberrypi = nixos-raspberrypi;
 
   # Older generations boot by pointing `os_prefix=` in config.txt at their
   # directory under /boot/firmware/nixos.
@@ -37,7 +38,7 @@ in
           override = f: withAttrs (kernel.override f);
         };
     in
-    inputs.nixos-raspberrypi.packages.aarch64-linux.linuxPackages_rpi4.extend (
+    nixos-raspberrypi.packages.aarch64-linux.linuxPackages_rpi4.extend (
       _: prev: { kernel = withAttrs prev.kernel; }
     );
 
@@ -61,7 +62,7 @@ in
 
   # Build with `make pik8sN-sd`.
   image.modules.raspberry-pi = {
-    imports = [ inputs.nixos-raspberrypi.nixosModules.sd-image ];
+    imports = [ nixos-raspberrypi.nixosModules.sd-image ];
 
     # profiles/base.nix turns on ZFS, which the installed system does not have.
     boot.supportedFilesystems.zfs = lib.mkForce false;

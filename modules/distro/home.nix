@@ -1,5 +1,4 @@
 # The half of the distro for each account in `home-manager.users`, read from the machine's `distro` options.
-{ inputs }:
 {
   config,
   osConfig,
@@ -10,16 +9,6 @@ let
   cfg = osConfig.distro;
 in
 {
-  imports = with inputs; [
-    plasma-manager.homeModules.plasma-manager
-    dotfiles.homeModules.dotfiles
-    # Options dotfiles' modules set even when they are off.
-    nixvim.homeModules.nixvim
-    sops-nix.homeManagerModules.sops
-    dotfiles.inputs.stylix.homeModules.stylix
-    dotfiles.inputs.direnv-instant.homeModules.direnv-instant
-  ];
-
   programs.plasma = lib.mkIf cfg.plasma.enable {
     enable = true;
     # Powerlevel10k's glyphs need its Nerd Font, which Konsole takes from here.
