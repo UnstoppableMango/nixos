@@ -271,6 +271,7 @@ in
           vpn.deemix.heartbeat = "15m";
           vpn.radarr.heartbeat = "15m";
           vpn."radarr-4k".heartbeat = "15m";
+          vpn.bazarr.heartbeat = "15m";
         };
       };
   };
