@@ -39,10 +39,6 @@
         url = "https://qbittorrent.thecluster.lan";
       }
       {
-        name = "Deluge";
-        url = "https://deluge.thecluster.lan";
-      }
-      {
         name = "Copyparty";
         url = "https://copyparty.thecluster.lan";
       }
