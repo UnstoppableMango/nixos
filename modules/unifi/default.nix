@@ -11,7 +11,9 @@
     services.unifi = {
       enable = true;
       openFirewall = true;
-      mongodbPackage = pkgs.mongodb-ce;
+      # 26.11 has 8.3.17, older than the 8.3.18 that last wrote the database.
+      # TODO: back to pkgs.mongodb-ce once 26.11 has 8.3.18 or newer.
+      mongodbPackage = pkgs.unstable.mongodb-ce;
     };
 
     # Prevent autostart at boot; manage manually with systemctl start/stop unifi
