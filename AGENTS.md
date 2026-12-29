@@ -179,6 +179,8 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 - `nixvirt` - NixVirt, only its `lib`, to write the gaming VM's libvirt domain XML.
 - `microvm` - microvm.nix, for the VMs on gaea (`modules/attic`).
   Its `spectrum` input is only for the graphics hypervisor, so nothing fetches it.
+- `kodi-themes` - Kodi skins from Gitea ([kodi/themes](https://gitea.thecluster.io/kodi/themes)); `clan.nix` adds Radeon Neon to `kodi.extraAddons` on agreus and vrk8s1.
+  Kodi leaves a new system add-on disabled, so the skin is enabled and picked once per account in Kodi's UI.
 - `hosts` - Machine inventory (name, ip, arch, role) shared with dotfiles, which follows this input
 - `disko` - Declarative disk partitioning (each host has a `disk-config.nix`)
 - `nixos-hardware` - Hardware-specific module presets (hades)
