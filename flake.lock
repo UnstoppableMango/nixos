@@ -2050,6 +2050,38 @@
         "type": "github"
       }
     },
+    "kodi-addons": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "mangonix": [
+          "mynix"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "systems": [
+          "systems"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798409128,
+        "narHash": "sha256-7zf6PT/ze1K1gx/7Vc+KxQXcaenVot7m3QO4kY0qRbA=",
+        "ref": "refs/heads/main",
+        "rev": "889afe4fb732ae306c7b8548ac5b637472b7ebf9",
+        "revCount": 4,
+        "type": "git",
+        "url": "https://gitea.thecluster.io/kodi/addons"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://gitea.thecluster.io/kodi/addons"
+      }
+    },
     "kodi-themes": {
       "inputs": {
         "flake-parts": [
@@ -3873,6 +3905,7 @@
         "hercules-ci-agent": "hercules-ci-agent",
         "home-manager": "home-manager_2",
         "hosts": "hosts",
+        "kodi-addons": "kodi-addons",
         "kodi-themes": "kodi-themes",
         "microvm": "microvm",
         "mynix": "mynix",

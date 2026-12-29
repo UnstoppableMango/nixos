@@ -43,10 +43,16 @@ let
 
   machines = builtins.mapAttrs (_: host: { inherit (host) tags; }) managed;
 
-  kodiSkin =
+  kodiAddons =
     { pkgs, ... }:
     {
-      kodi.extraAddons = p: [ (inputs.kodi-themes.lib.themes pkgs p).radeon-neon ];
+      kodi.extraAddons = p: [
+        (inputs.kodi-themes.lib.themes pkgs p).radeon-neon
+        # Videos > Add-ons: joins a WatchParty room and follows it.
+        (inputs.kodi-addons.lib.addons p).watchparty
+        # Plays WatchParty's YouTube links.
+        p.youtube
+      ];
     };
 in
 {
@@ -212,11 +218,11 @@ in
     agreus = {
       imports = [
         ./machines/agreus/configuration.nix
-        kodiSkin
+        kodiAddons
       ];
     };
 
-    vrk8s1.imports = [ kodiSkin ];
+    vrk8s1.imports = [ kodiAddons ];
 
     # For the attic and builder VMs (modules/attic, modules/builder).
     gaea.imports = [
