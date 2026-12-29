@@ -118,6 +118,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    kodi-addons = {
+      url = "git+https://gitea.thecluster.io/kodi/addons";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "systems";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+      inputs.mangonix.follows = "mynix";
+    };
+
     kodi-themes = {
       url = "git+https://gitea.thecluster.io/kodi/themes";
       inputs.nixpkgs.follows = "nixpkgs";

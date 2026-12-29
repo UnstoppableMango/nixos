@@ -110,8 +110,6 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
     It reaches only a running Kodi, so `kodi.nightlyScan = false` turns it off on vrk8s1, where Kodi is usually closed and rescans on each start through the `videolibrary.updateonstartup` and `musiclibrary.updateonstartup` settings instead.
     agreus keeps the timer, since its Kodi is always running.
     Media sources are WebDAV shares from copyparty in the-cluster (`apps/media`), written to a store-linked `sources.xml`, so sources added in Kodi's UI do not persist.
-    `watchparty/` is a WatchParty add-on (Videos > Add-ons) that joins a room by link and follows its video, position and pause, never controlling the room; it plays direct links, HLS and YouTube (through the YouTube add-on), not screen shares, file shares or the virtual browser.
-    `watchparty.py` holds the server's protocol, socket.io 4 over a websocket, and imports nothing from Kodi.
   - `kiosk/` - A web page in Firefox kiosk mode under cage, always on, on pik8s3's display, where it shows the `uptime/` status page.
     Its user slice is capped at `kiosk.memoryMax`; on a Kubernetes node, reserve that much from the kubelet.
   - `uptime/` - Gatus on pik8s3, outside rosequartz, so something still reports the cluster down while it is down.
@@ -179,6 +177,7 @@ Other machines (agreus, pollux, castor, zeus, gaea, apollo, vrk8s1, pik8s1–9) 
 - `nixvirt` - NixVirt, only its `lib`, to write the gaming VM's libvirt domain XML.
 - `microvm` - microvm.nix, for the VMs on gaea (`modules/attic`).
   Its `spectrum` input is only for the graphics hypervisor, so nothing fetches it.
+- `kodi-addons` - Kodi add-ons from Gitea ([kodi/addons](https://gitea.thecluster.io/kodi/addons)); `clan.nix` adds WatchParty, which joins a room by link and follows it without controlling it, to `kodi.extraAddons` on agreus and vrk8s1, with the YouTube add-on for its YouTube links.
 - `kodi-themes` - Kodi skins from Gitea ([kodi/themes](https://gitea.thecluster.io/kodi/themes)); `clan.nix` adds Radeon Neon to `kodi.extraAddons` on agreus and vrk8s1.
   Kodi leaves a new system add-on disabled, so the skin is enabled and picked once per account in Kodi's UI.
 - `hosts` - Machine inventory (name, ip, arch, role) shared with dotfiles, which follows this input

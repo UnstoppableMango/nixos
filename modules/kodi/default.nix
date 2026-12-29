@@ -74,8 +74,6 @@ let
   };
 in
 {
-  imports = [ ./watchparty ];
-
   options.kodi = {
     user = lib.mkOption {
       type = lib.types.str;
