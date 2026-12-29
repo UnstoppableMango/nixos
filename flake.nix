@@ -118,6 +118,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    kodi-themes = {
+      url = "git+https://gitea.thecluster.io/kodi/themes";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "systems";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+      inputs.mangonix.follows = "mynix";
+    };
+
     hosts = {
       url = "github:UnstoppableMango/hosts";
       inputs.nixpkgs.follows = "nixpkgs";

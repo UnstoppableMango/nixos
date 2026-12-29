@@ -42,6 +42,12 @@ let
       throw "clan.nix: not in the hosts flake: ${builtins.concatStringsSep ", " unknown}";
 
   machines = builtins.mapAttrs (_: host: { inherit (host) tags; }) managed;
+
+  kodiSkin =
+    { pkgs, ... }:
+    {
+      kodi.extraAddons = p: [ (inputs.kodi-themes.lib.themes pkgs p).radeon-neon ];
+    };
 in
 {
   meta = {
@@ -204,8 +210,13 @@ in
     };
 
     agreus = {
-      imports = [ ./machines/agreus/configuration.nix ];
+      imports = [
+        ./machines/agreus/configuration.nix
+        kodiSkin
+      ];
     };
+
+    vrk8s1.imports = [ kodiSkin ];
 
     # For the attic and builder VMs (modules/attic, modules/builder).
     gaea.imports = [

@@ -2050,6 +2050,39 @@
         "type": "github"
       }
     },
+    "kodi-themes": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "mangonix": [
+          "mynix"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "radeon-neon": "radeon-neon_2",
+        "systems": [
+          "systems"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798509555,
+        "narHash": "sha256-JSg05VfjuuSWzJIyNIGW0JfxbAxWD2H5G1m+YE+CqXI=",
+        "ref": "refs/heads/main",
+        "rev": "ea12651f7dfde671a5678274b7715b60d5e08927",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://gitea.thecluster.io/kodi/themes"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://gitea.thecluster.io/kodi/themes"
+      }
+    },
     "kubepkgs": {
       "inputs": {
         "flake-parts": [
@@ -3795,6 +3828,39 @@
         "url": "https://gitea.thecluster.io/design/radeon-neon"
       }
     },
+    "radeon-neon_2": {
+      "inputs": {
+        "flake-parts": [
+          "kodi-themes",
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "kodi-themes",
+          "nixpkgs"
+        ],
+        "systems": [
+          "kodi-themes",
+          "systems"
+        ],
+        "treefmt-nix": [
+          "kodi-themes",
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798507906,
+        "narHash": "sha256-7UdaRC/NZE0YreHBQ1UNyYfM0N/8cwIhue8ZBFCHfgc=",
+        "ref": "refs/heads/main",
+        "rev": "5cffb995f6bad685d126f290fc99a57c55b6fffe",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://gitea.thecluster.io/design/radeon-neon"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://gitea.thecluster.io/design/radeon-neon"
+      }
+    },
     "root": {
       "inputs": {
         "cairn": "cairn",
@@ -3807,6 +3873,7 @@
         "hercules-ci-agent": "hercules-ci-agent",
         "home-manager": "home-manager_2",
         "hosts": "hosts",
+        "kodi-themes": "kodi-themes",
         "microvm": "microvm",
         "mynix": "mynix",
         "nixos-anywhere": "nixos-anywhere",
